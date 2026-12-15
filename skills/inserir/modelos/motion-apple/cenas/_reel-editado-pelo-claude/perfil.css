@@ -1,0 +1,149 @@
+/* Cena "perfil": etiqueta do Instagram → cartão do perfil da Ana → contador → gráfico de faturamento.
+   Tudo aqui é estático; posição, tamanho, cor e opacidade de cada quadro vêm de perfil.js. */
+
+#cena-perfil .pf-sombra,
+#cena-perfil .pf-janela {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+}
+#cena-perfil .pf-janela { overflow: hidden; }
+
+/* superfície: o palco inteiro recortado por clip-path (pílula + seta → cartão) */
+#cena-perfil .pf-sup {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+/* conteúdo no layout final do cartão (920×536); a câmera do cartão é um transform neste bloco */
+#cena-perfil .pf-cam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 920px;
+  height: 536px;
+  transform-origin: 0 0;
+  color: var(--rotulo);
+}
+#cena-perfil .pf-cam > * { position: absolute; }
+
+/* título: "anacioffis" (duas camadas de cor para a troca branco → preto) + selo */
+#cena-perfil .pf-tit {
+  left: 0;
+  top: 0;
+  height: 56px;
+  font: 600 44px/56px var(--sf-text);
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+#cena-perfil .pf-tit span { position: absolute; left: 0; top: 0; }
+#cena-perfil .pf-tit .claro { color: #fff; }
+#cena-perfil .pf-tit .escuro { color: var(--rotulo); }
+#cena-perfil .pf-selo { width: 36px; height: 36px; left: 0; top: 0; }
+#cena-perfil .pf-tit-graf {
+  left: 0;
+  top: 0;
+  height: 76px;
+  font: 700 64px/76px var(--sf-display);
+  letter-spacing: -0.022em;
+  white-space: nowrap;
+  color: var(--rotulo);
+}
+
+/* foto com o anel de stories (o degradê é o do próprio Instagram); tamanho, anel e vão vêm de perfil.js */
+#cena-perfil .pf-foto {
+  border-radius: 50%;
+  background: linear-gradient(225deg, #7638fa 0%, #d300c5 24%, #ff0069 52%, #ff7a00 78%, #ffd600 100%);
+}
+#cena-perfil .pf-foto img {
+  display: block;
+  border-radius: 50%;
+  border: 0 solid #fff;
+  object-fit: cover;
+  background: #fff;
+}
+
+/* números do perfil: número em negrito sobre o rótulo (56/38 px: legíveis no celular) */
+#cena-perfil .pf-stat {
+  text-align: center;
+  white-space: nowrap;
+}
+#cena-perfil .pf-stat .num {
+  height: 60px;
+  font: 700 56px/60px var(--sf-text);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+#cena-perfil .pf-stat .rot {
+  font: 400 38px/44px var(--sf-text);
+  letter-spacing: -0.005em;
+}
+/* seguidores: número herói (SF Pro Display 160 px, escalado) com máscara suave para a rolagem */
+#cena-perfil .pf-heroi {
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%);
+}
+#cena-perfil .pf-dig {
+  position: absolute;
+  left: 0;
+  top: 52.5px;
+  height: 195px;
+  font: 700 160px/195px var(--sf-display);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--rotulo);
+  white-space: nowrap;
+}
+#cena-perfil .pf-rotseg {
+  left: 0;
+  top: 0;
+  height: 52px;
+  font: 400 44px/52px var(--sf-text);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  transform-origin: 50% 50%;
+}
+
+#cena-perfil .pf-nome,
+#cena-perfil .pf-bio {
+  font: 400 38px/46px var(--sf-text);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+#cena-perfil .pf-nome { font-weight: 600; }
+
+/* faixa da grade (3 colunas 3:4, fio branco de 3 px, como no app) */
+#cena-perfil .pf-grade {
+  left: 0;
+  width: 920px;
+  overflow: hidden;
+}
+#cena-perfil .pf-grade div {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  overflow: hidden;
+}
+#cena-perfil .pf-grade img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+/* gráfico */
+#cena-perfil .pf-graf { left: 0; top: 0; width: 920px; height: 536px; overflow: visible; }
+#cena-perfil .pf-graf .grade { stroke: rgba(60, 60, 67, 0.13); stroke-width: 2; }
+#cena-perfil .pf-graf .base { stroke: rgba(60, 60, 67, 0.24); stroke-width: 2.5; }
+#cena-perfil .pf-graf .linha {
+  fill: none;
+  stroke: var(--verde);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

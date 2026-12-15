@@ -1,0 +1,122 @@
+/* Base da composição: fontes da Apple, cores do sistema iOS e o palco 1080×1920.
+   Escala: 1 pt do iPhone ≈ 2,6 px aqui (Body 17 pt → 44 px; Caption 12 pt → 31 px). */
+
+@font-face { font-family: "SF Pro Display"; src: url(fontes/SF-Pro-Display-Regular.otf); font-weight: 400; }
+@font-face { font-family: "SF Pro Display"; src: url(fontes/SF-Pro-Display-Medium.otf); font-weight: 500; }
+@font-face { font-family: "SF Pro Display"; src: url(fontes/SF-Pro-Display-Semibold.otf); font-weight: 600; }
+@font-face { font-family: "SF Pro Display"; src: url(fontes/SF-Pro-Display-Bold.otf); font-weight: 700; }
+@font-face { font-family: "SF Pro Display"; src: url(fontes/SF-Pro-Display-Heavy.otf); font-weight: 800; }
+@font-face { font-family: "SF Pro Text"; src: url(fontes/SF-Pro-Text-Regular.otf); font-weight: 400; }
+@font-face { font-family: "SF Pro Text"; src: url(fontes/SF-Pro-Text-Medium.otf); font-weight: 500; }
+@font-face { font-family: "SF Pro Text"; src: url(fontes/SF-Pro-Text-Semibold.otf); font-weight: 600; }
+@font-face { font-family: "SF Pro Text"; src: url(fontes/SF-Pro-Text-Bold.otf); font-weight: 700; }
+@font-face { font-family: "SF Pro Text"; src: url(fontes/SF-Pro-Text-Heavy.otf); font-weight: 800; }
+@font-face { font-family: "SF Pro Rounded"; src: url(fontes/SF-Pro-Rounded-Semibold.otf); font-weight: 600; }
+@font-face { font-family: "SF Pro Rounded"; src: url(fontes/SF-Pro-Rounded-Bold.otf); font-weight: 700; }
+@font-face { font-family: "New York"; src: url(fontes/NewYork.ttf); font-weight: 100 1000; }
+
+:root {
+  --sf-display: "SF Pro Display", system-ui, sans-serif;
+  --sf-text: "SF Pro Text", system-ui, sans-serif;
+  --sf-rounded: "SF Pro Rounded", "SF Pro Text", sans-serif;
+  --ny: "New York", Georgia, serif;
+
+  /* iOS, aparência clara */
+  --rotulo: #000000;
+  --rotulo-2: rgba(60, 60, 67, 0.6);
+  --rotulo-3: rgba(60, 60, 67, 0.3);
+  --preenchimento: rgba(120, 120, 128, 0.16);
+  --separador: rgba(60, 60, 67, 0.18);
+  --fundo-1: #ffffff;
+  --fundo-2: #f2f2f7;
+  --cinza-bolha: #e9e9eb; /* balão recebido do iMessage */
+  --azul: #007aff;
+  --verde: #34c759;
+  --vermelho: #ff3b30;
+
+  /* iOS, aparência escura */
+  --rotulo-escuro: #ffffff;
+  --rotulo-escuro-2: rgba(235, 235, 245, 0.6);
+  --fundo-escuro-1: #1c1c1e;
+  --fundo-escuro-2: #2c2c2e;
+
+  /* marcas citadas */
+  --ig-azul: #0095f6;
+  --claude: #d97757;
+  --claude-fundo: #faf9f5;
+  --claude-bolha: #f0eee6;
+  --claude-tinta: #141413;
+
+  /* forma e profundidade */
+  --raio-cartao: 44px;
+  --raio-janela: 36px;
+  --sombra-cartao: 0 28px 70px rgba(0, 0, 0, 0.3), 0 8px 20px rgba(0, 0, 0, 0.16);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+body {
+  font-family: var(--sf-text);
+  color: var(--rotulo-escuro);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+  font-kerning: normal;
+}
+
+#palco { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+#fundo-desfocado {
+  position: absolute; left: 0; top: 0; width: 1080px; height: 1920px;
+  object-fit: cover;
+  transform: scale(1.14);
+  filter: blur(46px) brightness(0.74) saturate(1.25);
+  opacity: 0;
+}
+#quadro { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; isolation: isolate; }
+#fundo-nitido { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; }
+#cenas { position: absolute; inset: 0; }
+.cena { position: absolute; inset: 0; pointer-events: none; }
+#debug { position: absolute; inset: 0; z-index: 999; pointer-events: none; }
+
+/* Números que mudam: algarismos de largura fixa */
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* ---- acrescentado para o Reel Claude × ChatGPT (24/10/2026) ---- */
+@font-face { font-family: "SF Pro Display"; src: url(fontes/SF-Pro-Display-Black.otf); font-weight: 900; }
+@font-face { font-family: "SF Pro Display"; src: url(fontes/SF-Pro-Display-BoldItalic.otf); font-weight: 700; font-style: italic; }
+@font-face { font-family: "SF Pro Display"; src: url(fontes/SF-Pro-Display-HeavyItalic.otf); font-weight: 800; font-style: italic; }
+@font-face { font-family: "SF Pro Display"; src: url(fontes/SF-Pro-Display-BlackItalic.otf); font-weight: 900; font-style: italic; }
+@font-face { font-family: "SF Pro Rounded"; src: url(fontes/SF-Pro-Rounded-Heavy.otf); font-weight: 800; }
+@font-face { font-family: "SF Pro Rounded"; src: url(fontes/SF-Pro-Rounded-Black.otf); font-weight: 900; }
+@font-face { font-family: "SF Mono"; src: url(fontes/SF-Mono-Regular.otf); font-weight: 400; }
+@font-face { font-family: "SF Mono"; src: url(fontes/SF-Mono-Medium.otf); font-weight: 500; }
+@font-face { font-family: "SF Mono"; src: url(fontes/SF-Mono-Semibold.otf); font-weight: 600; }
+@font-face { font-family: "SF Mono"; src: url(fontes/SF-Mono-Bold.otf); font-weight: 700; }
+:root {
+  --sf-mono: "SF Mono", ui-monospace, Menlo, monospace;
+  /* Claude (app de desktop, tema escuro), medido na filmagem e no app */
+  --cc-fundo: #262624;
+  --cc-superficie: #30302e;
+  --cc-borda: rgba(255, 255, 255, 0.10);
+  --cc-tinta: #faf9f5;
+  --cc-tinta-2: #b7b5ad;
+  --cc-tinta-3: #8a887f;
+  /* mod "arvore" (cores do código-fonte: ~/.claude/mods/arvore/hooks/painel.tsx) */
+  --av-verde: #4ade80;
+  --av-ambar: #f59e0b;
+  --av-laranja: #fb923c;
+  --av-vermelho: #ef4444;
+  --av-lilas: #c084fc;
+  --av-guia: #4b5563;
+  --av-trilho: #6b7280;
+  --av-explore: #38bdf8;
+  --av-workflow: #fbbf24;
+  --av-implementador: #e879f9;
+  --av-revisor: #facc15;
+  --av-critico: #f87171;
+  --av-portao: #60a5fa;
+  --av-kpi-agentes: #a78bfa;
+  --av-kpi-janelas: #38bdf8;
+  --av-kpi-gerados: #34d399;
+  /* marcas */
+  --chatgpt: #0d0d0d;
+}

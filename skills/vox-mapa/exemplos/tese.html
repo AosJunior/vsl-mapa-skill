@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        /* Tese (91,8 a 102,48 s) · «Neste Finados, quando você reza por quem partiu, não está duvidando da cruz. Está
+           confiando nela até o fim.» + encerramento com a marca (98,6 a 102,48, sem fala).
+           Técnicas do gancho aprovado: carvão + grão feTurbulence + vinheta; a mesma obra desfocada a 16 % atrás;
+           cartão de papel rasgado com fita; mãe e filha saltando do cartão (a MESMA pintura, mesma caixa, máscara SVG
+           em % da pintura, contorno branco de figurinha, pé esmaecido); arte como fundo CSS; rótulo depois do recorte;
+           Literata 600 no título e na palavra-chave; texto blur→nítido em expo.out; saída como câmera que anda.
+           Diferença: o recorte fica num invólucro com a MESMA rotação e origem do cartão, para os pixels do recorte
+           coincidirem com os da pintura do cartão na faixa de fusão.
+           Duas luzes de vela só em CSS (chama + halo), acesas em «partiu», com tremor por semente (determinístico).
+           Encerramento: lockup vertical do brandbook do Mapa (estrela-guia variante C, ponto central #FFFFFF,
+           nome em Literata 600, área de proteção de meia estrela) e «Lista de espera no link da bio» em
+           Instrument Sans. Zona do texto: y 250 a 1430, x 72 a 1008. */
+        @font-face { font-family: "Instrument Sans"; font-weight: 400 700; src: url("assets/marca/instrument-sans-latin-v1.woff2") format("woff2"); }
+        @font-face { font-family: "Literata"; font-weight: 200 900; src: url("assets/marca/literata-latin-v2.woff2") format("woff2"); }
+
+        #root { position: absolute; inset: 0; overflow: hidden; background: #1b1c1e; color: #f5f5f7; font-family: "Instrument Sans", sans-serif; }
+        #ts-entrada, #ts-cena, #ts-cam { position: absolute; inset: 0; }
+
+        /* fundo: a mesma pintura, grande, apagada e desfocada */
+        .ts-fundo-arte { position: absolute; left: -240px; top: -40px; width: 1560px; height: 2011px; opacity: 0.16;
+          background: url("assets/arte/bouguereau-jour-des-morts.jpg") center / 100% 100% no-repeat; filter: blur(14px) grayscale(0.3) brightness(0.8); }
+        /* luz quente atrás do cartão */
+        .ts-luz { position: absolute; left: 40px; top: 300px; width: 1000px; height: 950px; pointer-events: none;
+          background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(201, 162, 39, 0.16) 0%, rgba(201, 162, 39, 0.06) 45%, rgba(201, 162, 39, 0) 72%); }
+
+        #ts-colagem { position: absolute; inset: 0; transform-origin: 540px 720px; }
+        #ts-mesa { position: absolute; inset: 0; }
+
+        /* cartão: x 130 a 950, y 504 a 1046; janela x 146 a 934, y 520 a 1030 */
+        .ts-cartao { position: absolute; left: 130px; top: 504px; width: 820px; height: 542px; transform: rotate(-1.2deg);
+          filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.6)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); }
+        .ts-papel { position: absolute; inset: 0; background-color: #efeeeb; }
+        .ts-janela { position: absolute; left: 16px; top: 16px; right: 16px; bottom: 16px; overflow: hidden; }
+        /* pintura em 857 × 1105 com o canto em (112, 255) do quadro; dentro da janela, o mesmo lugar */
+        .ts-tela { position: absolute; left: -34px; top: -265px; width: 857px; height: 1105px;
+          background: url("assets/arte/bouguereau-jour-des-morts.jpg") 0 0 / 100% 100% no-repeat; filter: brightness(0.86) contrast(1.05); }
+        .ts-fita { position: absolute; width: 150px; height: 42px; background: rgba(226, 219, 200, 0.72); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+        #ts-fita-a { left: 70px; top: 500px; transform: rotate(-34deg); }
+        #ts-fita-b { left: 862px; top: 486px; transform: rotate(30deg); }
+
+        /* recorte: mesma rotação e origem do cartão (centro do cartão no quadro = 540, 775) */
+        .ts-rec-rot { position: absolute; inset: 0; transform: rotate(-1.2deg); transform-origin: 540px 775px; pointer-events: none; }
+        .ts-recorte-fade { position: absolute; left: 112px; top: 255px; width: 857px; height: 1105px;
+          -webkit-mask-image: linear-gradient(#000 24.6%, transparent 28.6%); mask-image: linear-gradient(#000 24.6%, transparent 28.6%); }
+        .ts-recorte-contorno { position: absolute; inset: 0;
+          filter: drop-shadow(4px 0 0 #f5f3ee) drop-shadow(-4px 0 0 #f5f3ee) drop-shadow(0 4px 0 #f5f3ee) drop-shadow(0 -4px 0 #f5f3ee) drop-shadow(0 18px 20px rgba(0, 0, 0, 0.5)); }
+        .ts-recorte { position: absolute; inset: 0; background: url("assets/arte/bouguereau-jour-des-morts.jpg") 0 0 / 100% 100% no-repeat; filter: brightness(0.86) contrast(1.05);
+          -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+
+        /* luzes de vela: chama + halo, sem foto */
+        .ts-vela { position: absolute; width: 200px; height: 200px; pointer-events: none; }
+        #ts-vela-a { left: 120px; top: 900px; }
+        #ts-vela-b { left: 772px; top: 880px; }
+        .ts-halo { position: absolute; inset: 0; border-radius: 50%; mix-blend-mode: screen;
+          background: radial-gradient(circle at 50% 50%, rgba(255, 214, 120, 0.55) 0%, rgba(201, 162, 39, 0.28) 26%, rgba(201, 162, 39, 0.08) 52%, rgba(201, 162, 39, 0) 70%); }
+        .ts-chama { position: absolute; left: 90px; top: 74px; width: 20px; height: 34px; transform-origin: 50% 100%;
+          border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; filter: blur(0.7px);
+          background: radial-gradient(ellipse 50% 60% at 50% 70%, #ffffff 0%, #fff1c4 28%, #f1c75a 58%, rgba(201, 162, 39, 0.0) 100%); }
+
+        /* texto */
+        .ts-rotulo { position: absolute; left: 72px; right: 72px; top: 1068px; text-align: center; font: 500 28px/1 "Instrument Sans"; letter-spacing: 0.01em; color: rgba(255, 255, 255, 0.7); white-space: nowrap; }
+        .ts-titulo { position: absolute; left: 72px; right: 72px; top: 260px; text-align: center; font: 600 84px/97px "Literata"; color: #f5f5f7; white-space: nowrap; }
+        .ts-ouro { color: #c9a227; }
+        .ts-p { display: inline-block; }
+        .ts-linha { position: absolute; left: 72px; right: 72px; text-align: center; font: 600 64px/74px "Literata"; color: #f5f5f7; white-space: nowrap; }
+        #ts-l2 { top: 1128px; }
+        #ts-l3 { top: 1202px; line-height: 136px; }
+        #ts-l4 { top: 1338px; }
+        .ts-chave { font: 600 130px/136px "Literata"; letter-spacing: -0.01em; color: #c9a227; transform-origin: 50% 60%; }
+
+        /* encerramento: lockup vertical */
+        #ts-marca { position: absolute; inset: 0; }
+        .ts-halo-marca { position: absolute; left: 330px; top: 460px; width: 420px; height: 420px; border-radius: 50%; pointer-events: none;
+          background: radial-gradient(circle at 50% 50%, rgba(201, 162, 39, 0.28) 0%, rgba(201, 162, 39, 0.1) 38%, rgba(201, 162, 39, 0) 68%); }
+        .ts-estrela { position: absolute; left: 420px; top: 556px; width: 240px; height: 240px; overflow: visible; color: #c9a227;
+          filter: drop-shadow(0 0 10px rgba(201, 162, 39, 0.75)) drop-shadow(0 0 28px rgba(201, 162, 39, 0.35)); }
+        .ts-nome { position: absolute; left: 72px; right: 72px; top: 862px; text-align: center; font: 600 80px/92px "Literata"; letter-spacing: -0.005em; color: #f5f5f7; white-space: nowrap; }
+        .ts-cta { position: absolute; left: 72px; right: 72px; top: 1040px; text-align: center; font: 500 44px/54px "Instrument Sans"; letter-spacing: 0.005em; color: rgba(245, 245, 247, 0.86); white-space: nowrap; }
+
+        .ts-grao { position: absolute; left: -40px; top: -40px; width: 2700px; height: 3200px; opacity: 0.13; mix-blend-mode: overlay; pointer-events: none;
+          background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -0.2'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>"); }
+        .ts-vinheta { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 85% 70% at 50% 46%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%); }
+      </style>
+
+      <div id="root" data-composition-id="tese" data-width="1080" data-height="1920">
+        <div id="ts-entrada">
+          <div id="ts-cena">
+            <div id="ts-fundo" class="ts-fundo-arte" data-layout-allow-overflow></div>
+            <div id="ts-cam" data-layout-allow-overflow>
+              <div class="ts-luz"></div>
+              <div id="ts-colagem" data-layout-allow-overflow>
+                <div id="ts-mesa" data-layout-allow-overflow>
+                  <div id="ts-cartao" class="ts-cartao">
+                    <div id="ts-papel" class="ts-papel"><div class="ts-janela"><div id="ts-tela" class="ts-tela"></div></div></div>
+                  </div>
+                  <div class="ts-rec-rot" data-layout-allow-overflow>
+                    <div id="ts-recorte-fade" class="ts-recorte-fade" data-layout-allow-overflow>
+                      <div class="ts-recorte-contorno"><div id="ts-recorte" class="ts-recorte"></div></div>
+                    </div>
+                  </div>
+                  <div id="ts-fita-a" class="ts-fita"></div>
+                  <div id="ts-fita-b" class="ts-fita"></div>
+                  <div id="ts-vela-a" class="ts-vela" data-layout-allow-overflow><div class="ts-halo"></div><div class="ts-chama"></div></div>
+                  <div id="ts-vela-b" class="ts-vela" data-layout-allow-overflow><div class="ts-halo"></div><div class="ts-chama"></div></div>
+                </div>
+                <div id="ts-rotulo" class="ts-rotulo">William-Adolphe Bouguereau · Le Jour des Morts · 1859</div>
+              </div>
+
+              <div id="ts-t1" class="ts-titulo" data-layout-allow-overflow><span class="ts-p" id="ts-neste">Neste</span> <span class="ts-p ts-ouro" id="ts-finados">Finados,</span></div>
+              <div id="ts-l2" class="ts-linha" data-layout-allow-overflow><span class="ts-p ts-w2">não</span> <span class="ts-p ts-w2">está</span> <span class="ts-p ts-w2">duvidando</span> <span class="ts-p ts-w2">da</span> <span class="ts-p ts-w2">cruz.</span></div>
+              <div id="ts-l3" class="ts-linha" data-layout-allow-overflow><span class="ts-p" id="ts-esta">Está</span> <span class="ts-p ts-chave" id="ts-confiando">confiando</span></div>
+              <div id="ts-l4" class="ts-linha" data-layout-allow-overflow><span class="ts-p ts-w4">nela</span> <span class="ts-p ts-w4">até</span> <span class="ts-p ts-w4">o</span> <span class="ts-p ts-w4">fim.</span></div>
+            </div>
+          </div>
+
+          <div id="ts-marca">
+            <div id="ts-halo-marca" class="ts-halo-marca" data-layout-allow-overflow></div>
+            <svg id="ts-estrela" class="ts-estrela" viewBox="0 0 120 120" role="img" aria-label="Estrela-guia do Mapa da Fé Católica">
+              <path d="M60,8 C64,34 68,40 92,46 C68,52 64,58 60,84 C56,58 52,52 28,46 C52,40 56,34 60,8 Z" fill="currentColor" />
+              <path d="M60,84 C57,96 54,104 48,116 L60,112 L72,116 C66,104 63,96 60,84 Z" fill="currentColor" />
+              <path d="M60,8 C64,34 68,40 92,46 C68,52 64,58 60,84 C56,58 52,52 28,46 C52,40 56,34 60,8 Z" fill="none" stroke="currentColor" stroke-width="0.75" opacity="0.5" transform="scale(1.04) translate(-2.3,-2.3)" />
+              <circle cx="60" cy="46" r="1.8" fill="#FFFFFF" opacity="0.95" />
+            </svg>
+            <div id="ts-nome" class="ts-nome">Mapa da Fé Católica</div>
+            <div id="ts-cta" class="ts-cta">Lista de espera no link da bio</div>
+          </div>
+        </div>
+        <div id="ts-grao" class="ts-grao" data-layout-allow-overflow></div>
+        <div class="ts-vinheta"></div>
+      </div>
+
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const R = document.querySelector("#root[data-composition-id='tese']") || document;
+          const $ = (s) => R.querySelector(s);
+          const INICIO = 91.8; // início da cena no tempo do código (o do briefings/palavras-voz.json)
+          const T0 = VOZ.w(INICIO);
+          const a = (t) => +(VOZ.w(t) - T0).toFixed(3);
+          const nitido = (el, t) => tl.fromTo(el, { filter: "blur(3px)" }, { filter: "blur(0px)", duration: 0.15, ease: "power1.out" }, t); // régua: blur ≤ 3 px, só nos primeiros 0,15 s
+          const DURACAO = 10.68; // janela da cena no index.html (até o fim do vídeo)
+
+          // Fala (início de cada palavra, tempo do código):
+          // Neste@91.90 Finados,@92.16 quando@92.74 você@92.92 reza@93.18 por@93.46 quem@93.58 partiu,@93.72
+          // não@94.34 está@94.46 duvidando@94.70 da@95.10 cruz.@95.22 | Está@95.82 confiando@96.06 nela@96.58 até@96.94
+          // o@97.24 fim.@97.40 (fim 97,58) | encerramento sem fala até 102,48
+
+          // ---------- papel rasgado: borda serrilhada com semente (determinística) ----------
+          function semente(s) { return function () { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+          function rasgado(w, h, passo, fundo, seed) {
+            const r = semente(seed), p = [];
+            const j = () => (r() * fundo).toFixed(1);
+            for (let x = 0; x < w; x += passo * (0.6 + r() * 0.8)) p.push(`${x.toFixed(1)}px ${j()}px`);
+            for (let y = 0; y < h; y += passo * (0.6 + r() * 0.8)) p.push(`${(w - j()).toFixed(1)}px ${y.toFixed(1)}px`);
+            for (let x = w; x > 0; x -= passo * (0.6 + r() * 0.8)) p.push(`${x.toFixed(1)}px ${(h - j()).toFixed(1)}px`);
+            for (let y = h; y > 0; y -= passo * (0.6 + r() * 0.8)) p.push(`${j()}px ${y.toFixed(1)}px`);
+            return `polygon(${p.join(", ")})`;
+          }
+          const papel = $("#ts-papel");
+          papel.style.clipPath = papel.style.webkitClipPath = rasgado(820, 542, 11, 6, 1859);
+          papel.style.backgroundImage = getComputedStyle($("#ts-grao")).backgroundImage;
+          papel.style.backgroundBlendMode = "multiply";
+
+          // ---------- recorte: cabeças da mãe e da filha, em % da pintura (traçado sobre a pintura em grade) ----------
+          const contorno = [[26, 30], [28, 27.6], [28.7, 25.4], [29.8, 23.8], [31.5, 22.6], [34.1, 21.8], [38.5, 21.9], [41.3, 22.7],
+            [42.8, 20], [44.6, 17.1], [47.7, 15.1], [52, 14.2], [55.1, 14.2], [59.4, 15.3], [62.4, 17.4], [63.9, 20], [64.2, 22.4],
+            [63.6, 24.8], [62.8, 27.5], [63, 34], [26, 34]];
+          const d = "M" + contorno.map((p) => p.join(" ")).join("L") + "Z";
+          const svgMascara = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path fill='white' d='${d}'/></svg>`;
+          const rec = $("#ts-recorte");
+          rec.style.webkitMaskImage = rec.style.maskImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svgMascara)}")`;
+
+          // ---------- desde o quadro 0 ----------
+          // entrada: cross-fade de luz sobre a saída do fecho (91,8 a 92,2)
+          tl.fromTo("#ts-entrada", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: "power2.inOut" }, 0);
+          // grão tremendo (~12 qps) a cena inteira
+          // (saltos de 36 × 27 px; o modifiers dobra a posição a cada 5 × 4 ladrilhos de 300 px do ruído, sem emenda visível)
+          tl.fromTo("#ts-grao", { x: 0, y: 0 }, { x: -4608, y: -3456, duration: DURACAO, ease: "steps(128)",
+            modifiers: { x: gsap.utils.unitize(gsap.utils.wrap(-1500, 0)), y: gsap.utils.unitize(gsap.utils.wrap(-1200, 0)) } }, 0);
+          // Ken Burns muito lento na colagem; parallax: fundo ao contrário, recorte um pouco à frente
+          tl.fromTo("#ts-colagem", { scale: 1 }, { scale: 1.03, duration: a(98.0), ease: "none" }, 0);
+          tl.fromTo("#ts-fundo", { x: 0, y: 0, scale: 1 }, { x: 26, y: 34, scale: 1.05, duration: DURACAO, ease: "none" }, 0);
+          tl.fromTo("#ts-recorte-fade", { x: 0, y: 0, scale: 1 }, { x: -2, y: -7, scale: 1.01, duration: a(98.0), ease: "sine.inOut" }, 0);
+
+          // «Neste Finados» (91,90 · 92,16): o cartão pousa na mesa; o título monta, «Finados» em dourado
+          tl.fromTo("#ts-mesa", { y: 46, rotation: 1.2 }, { y: 0, rotation: 0, duration: 1.0, ease: "expo.out" }, a(91.9));
+          tl.fromTo("#ts-rotulo", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "power2.out" }, a(92.3));
+          tl.fromTo("#ts-neste", { autoAlpha: 0, yPercent: 40 }, { autoAlpha: 1, yPercent: 0, duration: 0.42, ease: "expo.out" }, a(91.9)); nitido("#ts-neste", a(91.9));
+          tl.fromTo("#ts-finados", { autoAlpha: 0, yPercent: 40 }, { autoAlpha: 1, yPercent: 0, duration: 0.5, ease: "expo.out" }, a(92.16)); nitido("#ts-finados", a(92.16));
+
+          // «partiu» (93,72): as duas luzes de vela acendem pequenas e ficam tremendo (semente fixa)
+          const velas = [["#ts-vela-a", 0, 2.02], ["#ts-vela-b", 0.08, 2.11]];
+          velas.forEach(([sel, atraso, seed]) => {
+            const chama = $(sel + " .ts-chama"), halo = $(sel + " .ts-halo");
+            const A = a(93.72) + atraso;
+            tl.fromTo(chama, { autoAlpha: 0, scale: 0.2 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "expo.out" }, A);
+            tl.fromTo(halo, { autoAlpha: 0, scale: 0.4 }, { autoAlpha: 1, scale: 1, duration: 0.7, ease: "expo.out" }, A);
+            const r = semente(Math.round(seed * 1000)), n = 26;
+            const sy = [], sx = [], op = [];
+            for (let i = 0; i < n; i++) { sy.push(+(0.9 + r() * 0.2).toFixed(3)); sx.push(+(0.94 + r() * 0.1).toFixed(3)); op.push(+(0.78 + r() * 0.22).toFixed(3)); }
+            sy.push(1); sx.push(1); op.push(1);
+            const F = A + 0.7, dur = a(98.0) - F;
+            tl.to(chama, { keyframes: { scaleY: sy, scaleX: sx }, duration: dur, ease: "none" }, F);
+            tl.to(halo, { keyframes: { opacity: op }, duration: dur, ease: "none" }, F);
+          });
+
+          // «não está duvidando da cruz» (94,34): frase branca, palavra por palavra; o título recua
+          tl.to("#ts-t1", { opacity: 0.6, duration: 0.45, ease: "power2.inOut" }, a(94.34));
+          const w2 = R.querySelectorAll(".ts-w2");
+          [94.34, 94.46, 94.7, 95.1, 95.22].forEach((t, i) => {
+            tl.fromTo(w2[i], { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.34, ease: "expo.out" }, a(t)); nitido(w2[i], a(t));
+          });
+
+          // «Está confiando nela até o fim» (95,82): «confiando» em dourado; a frase anterior recua; segura até 98,0
+          tl.to("#ts-l2", { opacity: 0.6, duration: 0.45, ease: "power2.inOut" }, a(95.82));
+          tl.fromTo("#ts-esta", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.34, ease: "expo.out" }, a(95.82)); nitido("#ts-esta", a(95.82));
+          tl.fromTo("#ts-confiando", { autoAlpha: 0, scale: 1.14 }, { autoAlpha: 1, scale: 1, duration: 0.4, ease: "expo.out" }, a(96.06)); nitido("#ts-confiando", a(96.06));
+          const w4 = R.querySelectorAll(".ts-w4");
+          [96.58, 96.94, 97.24, 97.4].forEach((t, i) => {
+            tl.fromTo(w4[i], { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.34, ease: "expo.out" }, a(t)); nitido(w4[i], a(t));
+          });
+
+          // 98,0 a 99,0: a câmera sobe e a colagem se apaga no carvão (o grão e a vinheta ficam)
+          tl.to("#ts-cena", { autoAlpha: 0, y: -60, duration: 1.0, ease: "power2.inOut" }, a(98.0));
+
+          // 99,0 a 99,8: a estrela-guia acende e o nome entra (lockup vertical do brandbook)
+          const M = a(99.0);
+          tl.fromTo("#ts-marca", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, ease: "power2.out" }, M);
+          tl.fromTo("#ts-estrela", { autoAlpha: 0, scale: 0.55, filter: "blur(8px) drop-shadow(0 0 0px rgba(201, 162, 39, 0)) drop-shadow(0 0 0px rgba(201, 162, 39, 0))" },
+            { autoAlpha: 1, scale: 1, filter: "blur(0px) drop-shadow(0 0 10px rgba(201, 162, 39, 0.75)) drop-shadow(0 0 28px rgba(201, 162, 39, 0.35))", duration: 0.8, ease: "expo.out" }, M);
+          tl.fromTo("#ts-halo-marca", { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 1.0, ease: "expo.out" }, M + 0.05);
+          tl.fromTo("#ts-nome", { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "expo.out" }, a(99.2)); nitido("#ts-nome", a(99.2));
+
+          // 100,2: o convite; tudo parado e legível de 100,6 até 102,48
+          tl.fromTo("#ts-cta", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "expo.out" }, a(100.2)); nitido("#ts-cta", a(100.2));
+
+          window.__timelines["tese"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

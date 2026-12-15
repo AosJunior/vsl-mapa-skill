@@ -1,0 +1,121 @@
+/* Cena "gancho", versão B (0,00–4,95 s, tela dividida): luta de videogame redesenhada com a precisão do iOS.
+   Metade de cima = arena escura com os dois ícones (desenhados em canvas, com desfoque de movimento de verdade);
+   por cima, o placar (nomes + barras de vida) e o título em duas faixas brancas que descansam na emenda (y 960).
+   Tudo escopado em #cena-gancho com prefixo gb-. */
+
+#cena-gancho { contain: layout style; }
+
+/* ---------------------------------------------------------------- arena (metade de cima) */
+/* moldura fixa: recorta o tremor da câmera e, na transição, para na borda de cima da janela do vídeo */
+#cena-gancho .gb-arena {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 960px;
+  overflow: hidden;
+}
+/* câmera: treme e dá o soco de zoom no impacto (transform aplicado pelo JS) */
+#cena-gancho .gb-camera {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 960px;
+  transform-origin: 0 0;
+}
+/* estúdio escuro e quente: parede, luz de cima e o chão (linha do chão em y 684 na tela = 774 aqui), maior que a
+   arena para o tremor nunca mostrar borda */
+#cena-gancho .gb-fundo {
+  position: absolute;
+  left: -90px;
+  top: -90px;
+  width: 1260px;
+  height: 1140px;
+  background:
+    radial-gradient(ellipse 600px 64px at 630px 784px, rgba(255, 238, 220, 0.14), rgba(255, 238, 220, 0) 74%),
+    radial-gradient(ellipse 640px 520px at 630px 620px, rgba(255, 236, 214, 0.14), rgba(255, 236, 214, 0) 72%),
+    linear-gradient(180deg, #090908 0px, #0f0f0e 470px, #161614 762px, #24231f 782px, #1d1c19 840px, #131211 1140px);
+}
+#cena-gancho .gb-lutadores {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 960px;
+}
+
+/* ---------------------------------------------------------------- placar */
+#cena-gancho .gb-hud {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 400px;
+  transform-origin: 50% 0;
+}
+#cena-gancho .gb-nome {
+  position: absolute;
+  top: 252px;
+  font: 600 42px/50px var(--sf-text);
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.94);
+  white-space: nowrap;
+}
+#cena-gancho .gb-nome--gpt { left: 72px; }
+#cena-gancho .gb-nome--claude { right: 72px; text-align: right; }
+#cena-gancho .gb-barra {
+  position: absolute;
+  top: 318px;
+  width: 420px;
+  height: 22px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.13);
+  overflow: hidden;
+}
+#cena-gancho .gb-barra--gpt { left: 72px; }
+#cena-gancho .gb-barra--claude { right: 72px; }
+#cena-gancho .gb-vida,
+#cena-gancho .gb-dano {
+  position: absolute;
+  top: 0;
+  width: 420px;
+  height: 22px;
+  border-radius: 11px;
+}
+/* cada barra se ancora na borda de fora (como nos jogos de luta) e esvazia em direção a ela */
+#cena-gancho .gb-barra--gpt .gb-vida { left: 0; background: #ffffff; transform-origin: 0 50%; }
+#cena-gancho .gb-barra--gpt .gb-dano { left: 0; background: #ff453a; transform-origin: 0 50%; }
+#cena-gancho .gb-barra--claude .gb-vida { right: 0; background: var(--claude); transform-origin: 100% 50%; }
+
+/* ---------------------------------------------------------------- título */
+#cena-gancho .gb-titulo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 1000px;
+}
+/* faixa branca por linha, como as manchetes de tela dividida dos Reels; texto Heavy, quase preto */
+#cena-gancho .gb-linha {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 116px;
+  padding: 0 34px;
+  border-radius: 30px;
+  background: #ffffff;
+  color: #0d0d0d;
+  font-family: var(--sf-display);
+  font-weight: 800;
+  font-size: 92px;
+  line-height: 116px;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  font-kerning: normal;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28), 0 3px 8px rgba(0, 0, 0, 0.14);
+  will-change: transform;
+}
+#cena-gancho .gb-linha em { font-style: normal; color: var(--claude); }
+
+#cena-gancho .gb-filtros { position: absolute; width: 0; height: 0; overflow: hidden; }

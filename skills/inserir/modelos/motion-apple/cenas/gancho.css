@@ -1,0 +1,177 @@
+/* Cena "gancho", versão A (0,00 a 4,95 s, tela dividida): luta de videogame com acabamento Apple.
+   Ringue escuro em perspectiva na metade de cima, HUD em pílulas, título deslizante na emenda e K.O.
+   Todo estilo que muda com o tempo é escrito pelo gancho-a.js; aqui só o que é fixo. */
+
+#cena-gancho { contain: layout style; }
+
+/* ---- arena: a metade de cima inteira; o mundo dentro dela treme e respira */
+#cena-gancho .gca-arena {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 960px;
+  overflow: hidden;
+}
+#cena-gancho .gca-mundo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 960px;
+  transform-origin: 0 0;
+}
+#cena-gancho .gca-ringue {
+  position: absolute;
+  left: -120px;
+  top: -120px;
+  width: 1320px;
+  height: 1200px;
+  overflow: visible;
+}
+#cena-gancho .gca-camada {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 960px;
+}
+/* sombra de contato no chão: elipse macia, escala e opacidade pela altura do lutador */
+#cena-gancho .gca-sombra {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 200px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.5) 46%, rgba(0, 0, 0, 0) 100%);
+  transform-origin: 50% 50%;
+}
+
+/* palco em 3D: a mesma câmera do desenho do ringue (perspectiva 1400 px, olho em 540, 300) */
+#cena-gancho .gca-palco3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 960px;
+  perspective: 1400px;
+  perspective-origin: 540px 300px;
+}
+/* caixa: só posição (translate3d) e o rastro de movimento, sem giro, para o desfoque seguir a tela;
+   giro: giro no plano, tombo em X e escala. A caixa preserva o 3D para o tombo ganhar a perspectiva do palco,
+   então opacidade e brilho vão na máscara (opacidade na caixa achataria o tombo). */
+#cena-gancho .gca-lutador,
+#cena-gancho .gca-reflexo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+}
+#cena-gancho .gca-lutador { transform-style: preserve-3d; }
+#cena-gancho .gca-giro { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; }
+/* canto do ícone do iOS: 22,4% do lado (44,8 px em 200), o mesmo raio com que a cena "claudecode" recebe o ícone */
+#cena-gancho .gca-mascara { position: absolute; inset: 0; overflow: hidden; border-radius: 22.4%; }
+#cena-gancho .gca-mascara img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* luz do holofote no próprio ícone: um pouco mais claro em cima, sombra embaixo (some na entrega) */
+#cena-gancho .gca-luz {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 36%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.2) 100%);
+}
+/* reflexo discreto no chão: o giro do reflexo é espelhado (scaleY -1), então o lado de baixo dele encosta no chão */
+#cena-gancho .gca-espelho {
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.45) 16%, rgba(0, 0, 0, 0) 44%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.45) 16%, rgba(0, 0, 0, 0) 44%);
+}
+
+/* golpe: luz que nasce no ponto de contato (some em 3 quadros), estrela, núcleo e onda; o ChatGPT fica branco */
+#cena-gancho .gca-fx { position: absolute; left: 0; top: 0; width: 1080px; height: 960px; overflow: visible; }
+#cena-gancho .gca-luzgolpe { position: absolute; left: -60px; top: -60px; width: 1200px; height: 1080px; display: none; }
+#cena-gancho .gca-branco { position: absolute; inset: 0; background: #fff; opacity: 0; }
+
+/* ---- HUD de luta, redesenhado à Apple: duas pílulas escuras (como as Atividades ao Vivo da Dynamic Island)
+   com o ícone, o nome e a barra de vida de cada lutador */
+#cena-gancho .gca-hud {
+  position: absolute;
+  top: 256px;
+  width: 474px;
+  height: 96px;
+  border-radius: 48px;
+  background: rgba(30, 30, 33, 0.94);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.13), 0 14px 34px rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 32px 0 16px;
+}
+#cena-gancho .gca-hud-e { left: 42px; }
+#cena-gancho .gca-hud-d { left: 564px; flex-direction: row-reverse; padding: 0 16px 0 32px; }
+#cena-gancho .gca-hud-icone { position: relative; width: 64px; height: 64px; flex: none; }
+#cena-gancho .gca-hud-col { flex: 1; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+#cena-gancho .gca-hud-nome {
+  font-family: var(--sf-text);
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 44px;
+  letter-spacing: -0.012em;
+  color: #fff;
+  white-space: nowrap;
+}
+#cena-gancho .gca-hud-d .gca-hud-nome { text-align: right; }
+#cena-gancho .gca-barra {
+  position: relative;
+  height: 20px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+#cena-gancho .gca-barra-dano,
+#cena-gancho .gca-barra-vida,
+#cena-gancho .gca-barra-brilho { position: absolute; inset: 0; border-radius: 10px; }
+#cena-gancho .gca-barra-dano { background: #ff453a; }
+#cena-gancho .gca-barra-vida { background: #30d158; }
+#cena-gancho .gca-barra-brilho { background: #fff; opacity: 0; }
+
+/* ---- título deslizante na emenda */
+#cena-gancho .gca-titulo { position: absolute; inset: 0; }
+#cena-gancho .gca-linha {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-family: var(--sf-display);
+  font-weight: 800;
+  font-size: 104px;
+  line-height: 1;
+  letter-spacing: -0.028em;
+  color: #fff;
+  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.5);
+}
+#cena-gancho .gca-claude { color: #d97757; }
+#cena-gancho .gca-sonda { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+
+/* ---- K.O. (196 px: cabe no vão entre os lutadores parados com ~40 px de folga de cada lado; o gancho.js centra a
+   tinta, não a caixa) */
+#cena-gancho .gca-ko {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-family: var(--sf-display);
+  font-weight: 900;
+  font-style: italic;
+  font-size: 196px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), 0 4px 10px rgba(0, 0, 0, 0.3);
+  transform-origin: 50% 50%;
+}

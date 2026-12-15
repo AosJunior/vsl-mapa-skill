@@ -1,0 +1,219 @@
+/* Cena "prompt" (65,90–86,60 s, palco, z 20). Tudo escopado em #cena-prompt, prefixo pr-.
+   Px do quadro 1080×1920; dentro do campo e do medidor, px do próprio cartão.
+   O campo de digitar é o do app Claude para Mac (aba Code, tema escuro) visto na filmagem: "+" e
+   "Digite / para comandos" na mesma linha, "Automático" embaixo, fora do campo. Ampliado ~3,5× para ler
+   no celular: o texto digitado tem 46 px (o Body de 17 pt do iPhone) e é a legenda desse trecho. */
+
+/* ---------------------------------------------------------------- campo de digitar */
+#cena-prompt .pr-campo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 920px;
+  height: 124px;
+  border-radius: 40px;
+  background: var(--cc-superficie);
+  overflow: hidden;
+  transform-origin: 0 0;
+  display: none;
+}
+
+/* texto digitado: coluna entre o "+" e o botão de enviar; as letras já estão no lugar final (medido no
+   init) e aparecem uma a uma, então nenhuma palavra pula de linha no meio da digitação */
+#cena-prompt .pr-texto {
+  position: absolute;
+  left: 104px;
+  top: 32px;
+  width: 696px;
+  font: 400 46px/60px var(--sf-text);
+  letter-spacing: -0.016em;
+  color: var(--cc-tinta);
+  white-space: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+#cena-prompt .pr-p { white-space: nowrap; }
+#cena-prompt .pr-c { visibility: hidden; }
+
+#cena-prompt .pr-dica {
+  position: absolute;
+  left: 104px;
+  top: 32px;
+  font: 400 46px/60px var(--sf-text);
+  letter-spacing: -0.016em;
+  color: var(--cc-tinta-2); /* 6,4:1 sobre a superfície */
+  white-space: nowrap;
+}
+
+/* ponto de inserção: fino, arredondado, cor do texto */
+#cena-prompt .pr-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 54px;
+  border-radius: 2px;
+  background: var(--cc-tinta);
+  display: none;
+}
+
+/* "+" do app: só o traço, sem fundo */
+#cena-prompt .pr-mais {
+  position: absolute;
+  left: 30px;
+  top: 0;
+  width: 48px;
+  height: 48px;
+}
+#cena-prompt .pr-mais path {
+  fill: none;
+  stroke: var(--cc-tinta-2);
+  stroke-width: 4.2;
+  stroke-linecap: round;
+}
+
+/* enviar: círculo laranja do Claude com a seta para cima */
+#cena-prompt .pr-enviar {
+  position: absolute;
+  right: 22px;
+  top: 0;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--claude);
+}
+#cena-prompt .pr-enviar svg {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  width: 40px;
+  height: 40px;
+  overflow: visible;
+}
+#cena-prompt .pr-enviar path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 4.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* "Automático": fica fora do campo, embaixo à esquerda, como no app */
+#cena-prompt .pr-rodape {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font: 600 40px/50px var(--sf-text);
+  letter-spacing: -0.01em;
+  color: var(--cc-tinta);
+  white-space: nowrap;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 6px 22px rgba(0, 0, 0, 0.35);
+  transform-origin: 0 0;
+  display: none;
+}
+
+/* flash da captura de tela: véu branco com furo na janela do vídeo (o rosto nunca fica coberto) */
+#cena-prompt .pr-flash {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: none;
+}
+
+/* ---------------------------------------------------------------- medidor da janela de contexto
+   Posição, tamanho e canto vêm de prompt.js: o cartão começa compacto (título + barra), abre uma linha de estado
+   embaixo e, no fim, se recolhe até o ícone do Instagram. O conteúdo fica no layout do cartão aberto (920 × 362). */
+#cena-prompt .pr-medidor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 920px;
+  height: 270px;
+  border-radius: 44px;
+  background: var(--cc-fundo);
+  overflow: hidden;
+  transform-origin: 50% 50%;
+  display: none;
+}
+#cena-prompt .pr-m-corpo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 920px;
+  padding: 42px 44px 0;
+  transform-origin: 0 0;
+}
+/* borda: neutra; vira verde quando o estado é "genialidade" (a borda do bloco do orquestrador tem a cor da faixa) */
+#cena-prompt .pr-m-borda {
+  position: absolute;
+  inset: 0;
+  border-radius: 44px;
+  pointer-events: none;
+}
+#cena-prompt .pr-m-titulo {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font: 700 56px/66px var(--sf-display);
+  letter-spacing: -0.022em;
+  color: #ffffff;
+  white-space: nowrap;
+}
+#cena-prompt .pr-m-losango {
+  font: 700 50px/66px var(--sf-text);
+  color: #ffffff;
+}
+#cena-prompt .pr-m-barra {
+  position: relative;
+  height: 80px;
+  margin-top: 36px;
+}
+#cena-prompt .pr-m-cel {
+  position: absolute;
+  top: 0;
+  height: 80px;
+  border-radius: 10px;
+  transform-origin: 50% 100%;
+}
+#cena-prompt .pr-m-selecao {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+#cena-prompt .pr-m-selecao rect {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+/* linha de estado: um rótulo por vez, sob a sua faixa (46 px, a linha de estado do bloco do orquestrador) */
+#cena-prompt .pr-m-estado {
+  position: relative;
+  height: 56px;
+  margin-top: 36px;
+  font: 400 46px/56px var(--sf-text);
+  letter-spacing: -0.014em;
+  color: rgba(250, 249, 245, 0.9);
+}
+#cena-prompt .pr-m-item {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  white-space: nowrap;
+  visibility: hidden;
+}
+#cena-prompt .pr-m-esq { left: 0; }
+#cena-prompt .pr-m-dir { right: 0; }
+#cena-prompt .pr-m-item b { font-weight: 700; }
+#cena-prompt .pr-m-qd {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+}

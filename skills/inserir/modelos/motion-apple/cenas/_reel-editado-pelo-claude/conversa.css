@@ -1,0 +1,251 @@
+/* Cena "conversa" (1,40–7,16 s): janela do app Claude no macOS, aparência clara.
+   Tudo escopado em #cena-conversa e com prefixo cv- para não esbarrar nas outras cenas.
+   Medidas em px do quadro 1080×1920. A janela ocupa a zona de conteúdo inteira (920×536, y 236–772),
+   o mesmo retângulo dos cartões de perfil, gráfico e iMessage.
+   Texto da conversa em ~2,8× o tamanho do app (16 px → 44–46 px): é o que precisa ser lido no celular.
+   Grade da conversa: coluna de marcadores (ícone do Claude, círculos da lista) com 48 px e coluna de texto
+   20 px depois dela, para a resposta em texto e a lista ficarem alinhadas.
+   Orçamento vertical (conferido no init): barra 64 + vista 392 + barra de entrada 64 + margem 16 = 536. */
+
+#cena-conversa .cv-janela {
+  position: absolute;
+  left: 80px;
+  top: 236px;
+  width: 920px;
+  height: 536px;
+  border-radius: 36px;
+  background: var(--claude-fundo);
+  color: var(--claude-tinta);
+  overflow: hidden;
+  /* começa sem pintar, mas com layout (o init mede a conversa); o update esconde com display:none */
+  visibility: hidden;
+  transform-origin: 50% 50%;
+  /* borda de 1 px da janela + sombra de janela ativa do macOS (deslocada e macia) */
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.22),
+    0 34px 90px rgba(0, 0, 0, 0.34),
+    0 12px 30px rgba(0, 0, 0, 0.16);
+}
+
+/* ---------------------------------------------------------------- barra de título */
+#cena-conversa .cv-barra {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 920px;
+  height: 64px;
+}
+#cena-conversa .cv-luz {
+  position: absolute;
+  top: 18px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.13);
+}
+#cena-conversa .cv-luz--fechar { left: 30px; background: #ff5f57; }
+#cena-conversa .cv-luz--minimizar { left: 76px; background: #febc2e; }
+#cena-conversa .cv-luz--zoom { left: 122px; background: #28c840; }
+#cena-conversa .cv-titulo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 920px;
+  text-align: center;
+  font: 600 32px/64px var(--sf-text);
+  letter-spacing: -0.01em;
+  color: rgba(20, 20, 19, 0.72);
+}
+
+/* ---------------------------------------------------------------- conversa */
+#cena-conversa .cv-vista {
+  position: absolute;
+  left: 0;
+  top: 64px;
+  width: 920px;
+  height: 392px;
+  overflow: hidden;
+}
+#cena-conversa .cv-rolo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 920px;
+  padding: 16px 34px 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* balão do usuário, à direita */
+#cena-conversa .cv-eu {
+  align-self: flex-end;
+  background: var(--claude-bolha);
+  border-radius: 32px;
+  padding: 15px 30px;
+  font: 400 44px/55px var(--sf-text);
+  letter-spacing: -0.018em;
+  white-space: nowrap;
+  transform-origin: 100% 100%;
+  visibility: hidden;
+}
+#cena-conversa .cv-ia1 { margin-top: 26px; }
+#cena-conversa .cv-eu2 { margin-top: 26px; }
+#cena-conversa .cv-tarefas { margin-top: 20px; }
+
+/* resposta do Claude, à esquerda, em New York (corte de texto: opsz baixo) */
+#cena-conversa .cv-ia {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+#cena-conversa .cv-avatar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 22.4%; /* máscara de canto do iOS */
+  margin-top: 6px;
+  visibility: hidden;
+}
+#cena-conversa .cv-texto {
+  flex: 1;
+  font: 400 46px/60px var(--ny);
+  font-variation-settings: "opsz" 18;
+  text-wrap: balance;
+}
+#cena-conversa .cv-palavra { display: inline-block; visibility: hidden; }
+
+/* lista de tarefas: círculo na coluna de marcadores, rótulo na coluna de texto */
+#cena-conversa .cv-tarefas {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+#cena-conversa .cv-tarefa {
+  position: relative;
+  height: 66px;
+  transform-origin: 0 50%;
+  visibility: hidden;
+}
+#cena-conversa .cv-circulo {
+  position: absolute;
+  left: 2px;
+  top: 11px;
+  width: 44px;
+  height: 44px;
+  overflow: visible;
+}
+#cena-conversa .cv-anel { fill: none; stroke: rgba(20, 20, 19, 0.3); stroke-width: 2.6; }
+#cena-conversa .cv-cheio {
+  fill: var(--claude);
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+#cena-conversa .cv-check {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+#cena-conversa .cv-rotulo {
+  position: absolute;
+  left: 68px;
+  top: 3px;
+  font: 400 46px/60px var(--ny);
+  font-variation-settings: "opsz" 18;
+  white-space: nowrap;
+}
+
+/* "Trilha sonora" aberta (linha de 96 px): o círculo pronto vira a capa, o rótulo vira o título,
+   como a música que está tocando numa lista do Apple Music (capa com as barras do equalizador) */
+#cena-conversa .cv-capa {
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 76px;
+  height: 76px;
+  border-radius: 16px;
+  background: var(--claude);
+  transform-origin: 50% 50%;
+  visibility: hidden;
+}
+#cena-conversa .cv-capa svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 76px;
+  height: 76px;
+  overflow: visible;
+  transform-origin: 50% 50%;
+}
+#cena-conversa .cv-capa svg path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#cena-conversa .cv-capa i {
+  position: absolute;
+  bottom: 18px;
+  width: 8px;
+  height: 0;
+  border-radius: 4px;
+  background: #ffffff;
+}
+#cena-conversa .cv-sub {
+  position: absolute;
+  left: 96px;
+  top: 55px;
+  font: 400 34px/40px var(--sf-text);
+  letter-spacing: -0.01em;
+  color: rgba(20, 20, 19, 0.6); /* ≥ 4,5:1 sobre o fundo da janela */
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------- barra de entrada */
+#cena-conversa .cv-entrada {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  height: 64px;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(20, 20, 19, 0.12), 0 6px 20px rgba(0, 0, 0, 0.04);
+}
+#cena-conversa .cv-dica {
+  position: absolute;
+  left: 26px;
+  top: 0;
+  font: 400 32px/64px var(--sf-text);
+  color: rgba(20, 20, 19, 0.58); /* placeholder com contraste ≥ 4,5:1 sobre o branco */
+  white-space: nowrap;
+}
+#cena-conversa .cv-enviar {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--claude);
+  opacity: 0.45;
+}
+#cena-conversa .cv-enviar svg {
+  position: absolute;
+  left: 11px;
+  top: 11px;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

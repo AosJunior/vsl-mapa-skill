@@ -1,0 +1,483 @@
+/* Cena "claudecode" (4,95–32,62 s, z 20): o app do Claude para Mac, aba Code, tema escuro.
+   Tudo escopado em #cena-claudecode com prefixo cc- (as outras cenas não esbarram).
+
+   Dois espaços de coordenadas:
+   - tela (px de 1080×1920): a vista (.cc-vista) é a moldura da janela, recortada na zona {80, 236, 920, 536};
+     o aviso do macOS (.cc-aviso) também vive na tela, por cima da janela, como uma notificação do sistema;
+   - app (.cc-app, 1600 × 932,17): a janela inteira desenhada em tamanho de leitura. A câmera virtual
+     (translate + scale com mola, no js) leva o app para a vista: 0,575 no plano aberto (a janela inteira cabe
+     na zona) e 1,0 nos planos fechados (faixa com 30 px na tela, lista com 36 px).
+   Cores do app escuro: --cc-* do estilo.css. Cores dos mods: as do código-fonte e da filmagem (kit-trilha:
+   feita = verde, atual = cor do Claude, próxima = azul, demais = esmaecidas; árvore: --av-*). */
+
+#cena-claudecode { contain: layout style; }
+
+/* ---------------------------------------------------------------- moldura (tela) */
+#cena-claudecode .cc-vista {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  background: var(--cc-fundo);
+  transform-origin: 50% 50%;
+  display: none;
+}
+#cena-claudecode .cc-borda {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+/* ícone herdado do gancho: cresce e vira a janela (abrir app do iOS) */
+#cena-claudecode .cc-icone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  transform-origin: 0 0;
+}
+
+/* ---------------------------------------------------------------- app (espaço do app) */
+#cena-claudecode .cc-app {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1600px;
+  height: 932.17px;
+  transform-origin: 0 0;
+  font-family: var(--sf-text);
+  color: var(--cc-tinta);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* barra de título: semáforo do macOS + título */
+#cena-claudecode .cc-barra { position: absolute; left: 0; top: 0; width: 1600px; height: 112px; }
+#cena-claudecode .cc-luz {
+  position: absolute;
+  top: 32px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.18);
+}
+#cena-claudecode .cc-luz--fechar { left: 52px; background: #ff5f57; }
+#cena-claudecode .cc-luz--minimizar { left: 132px; background: #febc2e; }
+#cena-claudecode .cc-luz--zoom { left: 212px; background: #28c840; }
+#cena-claudecode .cc-titulo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1600px;
+  text-align: center;
+  /* 60 px no app = 34,5 px na tela no plano aberto: o nome do app se lê no celular */
+  font: 600 60px/112px var(--sf-text);
+  letter-spacing: -0.012em;
+  color: var(--cc-tinta-2);
+}
+
+/* coluna do chat: conversa, faixa, campo e rodapé (desliza para a esquerda quando o painel entra) */
+#cena-claudecode .cc-coluna { position: absolute; left: 0; top: 0; width: 880px; height: 932.17px; }
+
+/* conversa real, esmaecida ao fundo; ancorada embaixo (como um chat rolado até a última mensagem) */
+#cena-claudecode .cc-conversa-vista {
+  position: absolute;
+  left: 0;
+  top: 112px;
+  width: 880px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 96px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 96px);
+}
+#cena-claudecode .cc-conversa {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 880px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  opacity: 0.42;
+  font: 400 32px/46px var(--sf-text);
+  letter-spacing: -0.012em;
+  color: var(--cc-tinta);
+}
+#cena-claudecode .cc-eu {
+  align-self: flex-end;
+  max-width: 680px;
+  padding: 18px 28px;
+  border-radius: 28px;
+  background: #3a3a37;
+  font-size: 31px;
+  line-height: 44px;
+}
+#cena-claudecode .cc-ia p + p { margin-top: 24px; }
+#cena-claudecode .cc-cod {
+  font: 500 27px/1 var(--sf-mono);
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+/* ---------------------------------------------------------------- faixa do kit-trilha */
+#cena-claudecode .cc-faixa {
+  position: absolute;
+  left: 0;
+  width: 880px;
+  border-radius: 22px;
+  background: var(--cc-superficie);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+#cena-claudecode .cc-linha1,
+#cena-claudecode .cc-linha2 {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font: 600 30px/40px var(--sf-text);
+  letter-spacing: -0.008em;
+}
+#cena-claudecode .cc-linha1 { top: 9px; height: 50px; }
+#cena-claudecode .cc-linha2 { top: 59px; height: 44px; color: var(--cc-tinta-2); font-weight: 500; }
+
+#cena-claudecode .cc-seletor {
+  position: relative;
+  flex: none;
+  height: 46px;
+  padding: 0 14px 0 18px;
+  margin-right: 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 12px;
+  background: #4a4945;
+  color: #f1efe8;
+  transform-origin: 50% 50%;
+}
+#cena-claudecode .cc-seletor svg { width: 28px; height: 24px; overflow: visible; }
+#cena-claudecode .cc-seletor path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+#cena-claudecode .cc-passos { position: relative; display: flex; align-items: center; }
+#cena-claudecode .cc-passo { position: relative; display: inline-flex; align-items: center; }
+#cena-claudecode .cc-passo-luz {
+  position: absolute;
+  left: -7px;
+  right: -7px;
+  top: -3px;
+  bottom: -3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.13);
+  opacity: 0;
+}
+#cena-claudecode .cc-passo-txt { position: relative; }
+#cena-claudecode .cc-marca {
+  position: relative;
+  display: inline-block;
+  height: 30px;
+  overflow: visible;
+}
+#cena-claudecode .cc-marca svg { position: absolute; left: 9px; top: 3px; width: 24px; height: 24px; overflow: visible; }
+#cena-claudecode .cc-marca .cc-check path { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+#cena-claudecode .cc-sep { color: var(--cc-tinta-3); white-space: pre; }
+
+#cena-claudecode .cc-prox { white-space: pre; }
+#cena-claudecode .cc-prox-cmd {
+  position: relative;
+  display: inline-block;
+  height: 40px;
+  overflow: hidden;
+  vertical-align: top;
+}
+#cena-claudecode .cc-prox-cmd span { position: absolute; left: 0; top: 0; white-space: pre; }
+
+#cena-claudecode .cc-botoes { margin-left: auto; display: flex; gap: 10px; }
+#cena-claudecode .cc-botao {
+  position: relative;
+  height: 42px;
+  border-radius: 11px;
+  background: #4a4945;
+  color: #e9e7e0;
+  font: 500 30px/42px var(--sf-text);
+  text-align: center;
+  overflow: hidden;
+}
+#cena-claudecode .cc-botao span { position: absolute; left: 0; right: 0; top: 0; }
+
+/* lista numerada (botão "?" → "menos"): o número fica numa coluna e o texto quebra alinhado. Corpo de 36 px
+   (a faixa fica em 30): mostra 3 itens inteiros de cada vez e o conteúdo (.cc-lista-rola) rola por baixo da
+   faixa, que fica parada. Cada item tem 3 px de respiro em cima e embaixo, que também são a margem do marcador. */
+#cena-claudecode .cc-lista {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  overflow: hidden;
+}
+#cena-claudecode .cc-lista-rola { position: relative; }
+#cena-claudecode .cc-lista-luz {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.065);
+  opacity: 0;
+}
+#cena-claudecode .cc-item {
+  position: relative;
+  padding: 3px 6px 3px 42px;
+  font: 400 36px/43px var(--sf-text);
+  letter-spacing: -0.012em;
+  color: var(--cc-tinta-3);
+}
+#cena-claudecode .cc-item b { font-weight: 600; }
+#cena-claudecode .cc-num { position: absolute; left: 4px; top: 3px; font-weight: 600; transform-origin: 30% 55%; }
+/* o ✓ verde nasce no lugar do número (cada etapa conferida) */
+#cena-claudecode .cc-item-check { position: absolute; left: 1px; top: 9px; width: 31px; height: 31px; overflow: visible; }
+#cena-claudecode .cc-item-check path {
+  fill: none;
+  stroke: #74c94e;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+/* ---------------------------------------------------------------- campo de digitar e rodapé */
+#cena-claudecode .cc-campo {
+  position: absolute;
+  left: 0;
+  top: 760px;
+  width: 880px;
+  height: 92px;
+  border-radius: 26px;
+  background: #34342f;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+#cena-claudecode .cc-mais { position: absolute; left: 28px; top: 31px; width: 30px; height: 30px; }
+#cena-claudecode .cc-mais path { fill: none; stroke: var(--cc-tinta-2); stroke-width: 3; stroke-linecap: round; }
+#cena-claudecode .cc-dica {
+  position: absolute;
+  left: 78px;
+  top: 0;
+  font: 400 31px/92px var(--sf-text);
+  letter-spacing: -0.01em;
+  color: var(--cc-tinta-3);
+  white-space: nowrap;
+}
+#cena-claudecode .cc-rodape {
+  position: absolute;
+  left: 30px;
+  top: 870px;
+  font: 600 30px/34px var(--sf-text);
+  color: var(--cc-tinta-2);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- pílulas dos frameworks */
+#cena-claudecode .cc-pilula {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 84px;
+  padding: 0 32px 0 26px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-radius: 42px;
+  background: #43423e;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 18px 40px rgba(0, 0, 0, 0.34),
+    0 4px 12px rgba(0, 0, 0, 0.2);
+  font: 600 40px/1 var(--sf-text);
+  letter-spacing: -0.012em;
+  color: var(--cc-tinta);
+  white-space: nowrap;
+  transform-origin: 0 0;
+  visibility: hidden;
+}
+#cena-claudecode .cc-pilula .cc-glifo { flex: none; width: 40px; height: 40px; margin-right: 16px; overflow: visible; }
+#cena-claudecode .cc-pilula .cc-glifo * { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+/* setas do seletor: só a pílula "código" as ganha ao pousar (vira o seletor "código ⇄") */
+#cena-claudecode .cc-pilula .cc-setas { flex: none; width: 0; height: 24px; overflow: visible; opacity: 0; }
+#cena-claudecode .cc-pilula .cc-setas path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------------------------------------------------------------- painel "Árvore de delegação" */
+#cena-claudecode .cc-painel {
+  position: absolute;
+  left: 0;
+  top: 124px;
+  width: 528px;
+  height: 792px;
+  border-radius: 30px;
+  background: #2c2c2a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  font-family: var(--sf-text);
+}
+#cena-claudecode .cc-p-titulo {
+  position: absolute;
+  left: 30px;
+  top: 26px;
+  font: 600 29px/36px var(--sf-text);
+  color: var(--cc-tinta);
+}
+#cena-claudecode .cc-p-fecha { position: absolute; right: 30px; top: 26px; font: 500 29px/36px var(--sf-text); color: var(--cc-tinta-3); }
+#cena-claudecode .cc-orq {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 88px;
+  padding: 16px 18px 18px;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 2px var(--av-ambar);
+}
+#cena-claudecode .cc-orq-l1 { display: flex; justify-content: space-between; font: 700 25px/32px var(--sf-text); }
+#cena-claudecode .cc-orq-l1 span:last-child { font-weight: 400; font-size: 21px; color: var(--cc-tinta-3); }
+#cena-claudecode .cc-orq-l2 { display: flex; align-items: center; gap: 12px; margin-top: 12px; font: 400 21px/28px var(--sf-text); color: var(--cc-tinta-3); }
+#cena-claudecode .cc-orq-l2 b { font: 700 25px/28px var(--sf-text); color: var(--av-ambar); }
+#cena-claudecode .cc-medidor { position: relative; flex: 1; height: 14px; border-radius: 4px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+#cena-claudecode .cc-medidor i { position: absolute; top: 0; bottom: 0; }
+#cena-claudecode .cc-orq-l3 { margin-top: 10px; font: 400 21px/28px var(--sf-text); color: var(--av-ambar); }
+#cena-claudecode .cc-deleg {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 410px;
+  padding: 16px 16px 10px;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 2px var(--av-guia);
+}
+#cena-claudecode .cc-deleg-tit { font: 700 25px/32px var(--sf-text); margin-bottom: 10px; }
+#cena-claudecode .cc-arv {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  font: 400 21px/28px var(--sf-text);
+  white-space: nowrap;
+}
+#cena-claudecode .cc-arv-barra { flex: none; width: 6px; height: 28px; border-radius: 2px; margin-right: 12px; }
+#cena-claudecode .cc-arv-st { flex: none; width: 13px; height: 13px; border-radius: 50%; background: var(--av-verde); margin-right: 10px; }
+#cena-claudecode .cc-arv-chip {
+  flex: none;
+  padding: 0 7px;
+  margin-right: 9px;
+  border-radius: 4px;
+  font: 700 19px/27px var(--sf-text);
+  color: #111111;
+}
+#cena-claudecode .cc-arv-desc { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--cc-tinta-3); }
+#cena-claudecode .cc-arv-ctx { flex: none; width: 70px; text-align: right; font-weight: 700; color: var(--av-verde); }
+#cena-claudecode .cc-arv-out { flex: none; width: 88px; text-align: right; color: var(--av-trilho); }
+#cena-claudecode .cc-arv-tempo { flex: none; width: 68px; text-align: right; color: var(--av-trilho); }
+
+/* ---------------------------------------------------------------- aviso do macOS (tela) */
+#cena-claudecode .cc-aviso {
+  position: absolute;
+  left: 426px;
+  top: 318px;
+  width: 548px;
+  height: 124px;
+  border-radius: 30px;
+  background: rgba(62, 62, 58, 0.62);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 22px 50px rgba(0, 0, 0, 0.4),
+    0 5px 14px rgba(0, 0, 0, 0.22);
+  transform-origin: 100% 0;
+  display: none;
+}
+#cena-claudecode .cc-aviso img {
+  position: absolute;
+  left: 22px;
+  top: 24px;
+  width: 76px;
+  height: 76px;
+  border-radius: 17px;
+}
+#cena-claudecode .cc-aviso-tit {
+  position: absolute;
+  left: 120px;
+  top: 17px;
+  font: 600 40px/46px var(--sf-text);
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+#cena-claudecode .cc-aviso-txt {
+  position: absolute;
+  left: 120px;
+  top: 65px;
+  font: 400 32px/40px var(--sf-text);
+  letter-spacing: -0.012em;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- ponteiro do mouse e cursor do campo */
+#cena-claudecode .cc-ponteiro {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 51px;
+  transform-origin: 3.7px 2.7px;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.38));
+  visibility: hidden;
+}
+#cena-claudecode .cc-ponteiro svg { width: 34px; height: 51px; overflow: visible; }
+#cena-claudecode .cc-ponteiro path { fill: #000000; stroke: #ffffff; stroke-width: 1.5; stroke-linejoin: round; }
+#cena-claudecode .cc-cursor {
+  position: absolute;
+  left: 75px;
+  top: 28px;
+  width: 3px;
+  height: 36px;
+  border-radius: 1.5px;
+  background: var(--cc-tinta);
+}
+
+/* legenda das faixas no pé do painel (cores e nomes do mod) */
+#cena-claudecode .cc-faixas {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 712px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+  font: 400 21px/28px var(--sf-text);
+  color: var(--cc-tinta-3);
+}
+#cena-claudecode .cc-faixas span { white-space: nowrap; }
+#cena-claudecode .cc-faixas i { display: inline-block; width: 13px; height: 13px; border-radius: 3px; margin-right: 7px; vertical-align: 0; }
+#cena-claudecode .cc-faixas b { font-weight: 700; }
+
+#cena-claudecode .cc-kpis {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 272px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 12px;
+}
+#cena-claudecode .cc-kpis span {
+  height: 58px;
+  min-width: 116px;
+  padding: 4px 16px 0;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+}
+#cena-claudecode .cc-kpis b { font: 700 22px/26px var(--sf-text); }
+#cena-claudecode .cc-kpis i { font: 400 17px/22px var(--sf-text); font-style: normal; color: var(--cc-tinta-3); }

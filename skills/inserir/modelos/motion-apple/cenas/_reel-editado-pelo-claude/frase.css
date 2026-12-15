@@ -1,0 +1,85 @@
+/* Cena "frase": balões recebidos do iMessage (aparência clara), riscados e explodindo.
+   Medidas do iOS em pt × TAM/17 (frase.js); corpo, família e tracking do texto vêm de lá. */
+
+#cena-frase { contain: layout style; }
+
+/* a tela do Messages: superfície branca do cartão padrão do palco, com a sombra dos cartões */
+.frase-tela {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--fundo-1);
+  box-shadow: var(--sombra-cartao);
+  display: none;
+}
+.frase-camada { position: absolute; inset: 0; }
+
+/* fundo do balão (corpo + cauda) e a camada de texto do mesmo balão: mesma caixa, mesma transformação */
+.frase-fundo,
+.frase-texto {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  visibility: hidden;
+}
+.frase-corpo {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--cinza-bolha);
+}
+.frase-cauda { position: absolute; overflow: visible; transform-origin: 0 0; }
+.frase-cauda path { fill: var(--cinza-bolha); }
+
+/* indicador de digitação: cauda de duas bolinhas (no grupo do corpo) e três pontos cinza por cima */
+.frase-bolinha {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--cinza-bolha);
+  display: none;
+}
+.frase-digitando {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  display: none;
+}
+.frase-ponto {
+  position: absolute;
+  border-radius: 50%;
+  background: rgb(60, 60, 67);
+}
+
+.frase-letra {
+  position: absolute;
+  top: 0;
+  font-weight: 400;
+  color: #000;
+  white-space: pre;
+  will-change: transform, opacity, filter;
+}
+
+/* traço que risca: reto, ponta arredondada, cor do texto */
+.frase-risco,
+.frase-caco {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: #000;
+  border-radius: 999px;
+  visibility: hidden;
+}
+
+.frase-medidor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  white-space: pre;
+  font-weight: 400;
+}
+.frase-sonda { display: inline-block; width: 0; height: 0; vertical-align: baseline; }

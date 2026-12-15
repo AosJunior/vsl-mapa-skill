@@ -1,0 +1,166 @@
+/* Cena "final" (z 25): o ícone do Instagram abre o app no cabeçalho do perfil de @claudedescomplicado,
+   o toque no Seguir vira "Seguindo" e o contador sobe de 662 para 663.
+   Tudo aqui é estático; posição, tamanho, cor e opacidade de cada quadro vêm de final.js. */
+
+#cena-final .fn-grupo {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+/* sombra da forma (ícone → cartão): elemento próprio, porque o recorte de canto contínuo cortaria a sombra */
+#cena-final .fn-sombra {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* a forma que cresce do ícone até o cartão; o recorte de canto contínuo vem de final.js */
+#cena-final .fn-forma {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  background: #fff;
+}
+#cena-final .fn-icone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+}
+
+/* conteúdo do app no layout final do cartão (920×536); a "câmera" do lançamento é um transform neste bloco */
+#cena-final .fn-app {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 920px;
+  height: 536px;
+  transform-origin: 0 0;
+  color: #000;
+  font-family: var(--sf-text);
+}
+#cena-final .fn-app > * { position: absolute; }
+
+/* barra de navegação do perfil: voltar, usuário com selo (centrado), mais */
+#cena-final .fn-nav {
+  left: 0;
+  top: 0;
+  width: 920px;
+  height: 0;
+}
+#cena-final .fn-nav > * { position: absolute; }
+#cena-final .fn-voltar { width: 24px; height: 42px; overflow: visible; }
+#cena-final .fn-mais { width: 44px; height: 10px; overflow: visible; }
+#cena-final .fn-titulo {
+  display: flex;
+  align-items: center;
+  font: 700 42px/50px var(--sf-text);
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+#cena-final .fn-selo { width: 36px; height: 36px; margin-left: 10px; flex: none; }
+
+/* foto do perfil (sem anel de stories: não há story no ar); fio de 1 px como no app */
+#cena-final .fn-avatar {
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+/* números do perfil: número sobre o rótulo */
+#cena-final .fn-stat {
+  text-align: center;
+  white-space: nowrap;
+}
+#cena-final .fn-num {
+  display: block;
+  height: 56px;
+  font: 700 50px/56px var(--sf-text);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  transform-origin: 50% 70%;
+}
+#cena-final .fn-rot {
+  font: 400 36px/42px var(--sf-text);
+  letter-spacing: -0.005em;
+}
+/* o algarismo que muda (662 → 663): dois algarismos empilhados, troca ao estilo .numericText */
+#cena-final .fn-roda {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+}
+#cena-final .fn-roda span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  text-align: center;
+}
+#cena-final .fn-roda .fn-d-novo { opacity: 0; }
+
+/* nome e bio */
+#cena-final .fn-texto {
+  left: 40px;
+  width: 840px;
+  font: 400 36px/42px var(--sf-text);
+  letter-spacing: -0.01em;
+}
+#cena-final .fn-nome { font-weight: 600; white-space: nowrap; }
+#cena-final .fn-bio { text-wrap: balance; }
+
+/* botões do perfil: Seguir (azul), Mensagem e o de sugestões (cinza), cantos de 8 pt como no app */
+#cena-final .fn-botoes {
+  left: 40px;
+  width: 840px;
+  display: flex;
+  gap: 14px;
+}
+#cena-final .fn-b {
+  position: relative;
+  flex: none;
+  border-radius: 18px;
+  background: #efefef;
+  font: 600 40px/1 var(--sf-text);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#cena-final .fn-seguir { background: var(--ig-azul); overflow: hidden; }
+#cena-final .fn-seguir > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#cena-final .fn-b-seguir { color: #fff; }
+#cena-final .fn-b-seguindo { color: #000; opacity: 0; }
+#cena-final .fn-seta { width: 20px; height: 12px; margin-left: 12px; overflow: visible; }
+#cena-final .fn-add svg { width: 40px; height: 40px; overflow: visible; }
+
+/* toque (círculo de toque do iOS) */
+#cena-final .fn-toque {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  visibility: hidden;
+  background: rgba(255, 255, 255, 0.4);
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+/* medidas */
+#cena-final .fn-medida {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  white-space: nowrap;
+}

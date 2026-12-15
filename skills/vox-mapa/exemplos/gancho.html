@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        /* Gancho (0 a 4,12 s) · «Se Cristo já pagou tudo na cruz, por que existe o purgatório?»
+           Estilo VOX da peça (briefings/_regua.md): carvão com grão de papel e vinheta, arte real recortada em papel
+           rasgado, recorte com contorno branco saltando para fora do cartão, parallax em camadas e câmera que sobe.
+           Técnicas para as outras cenas copiarem:
+           1. Fundo: #1b1c1e no #root + .gc-grao (feTurbulence em data URI, overlay, tremendo a ~12 qps com steps) +
+              .gc-vinheta (radial). O grão e a vinheta ficam por cima de tudo.
+           2. Cartão de papel rasgado: .gc-cartao (sombra em filter drop-shadow, que segue o recorte) > .gc-papel
+              (clip-path polygon serrilhado gerado com semente no script, papel #EFEEEB com o mesmo grão) > .gc-janela
+              (overflow hidden) > .gc-tela (a pintura como fundo CSS, nunca <img>: duas <img> do mesmo arquivo dão
+              duplicate_media_discovery_risk).
+           3. Recorte que salta do cartão: a MESMA pintura, mesma caixa e mesmas coordenadas da .gc-tela, mascarada por
+              um SVG (data URI, viewBox 0 0 100 100 em % da pintura, preserveAspectRatio none: união de formas, sem
+              furo) e com contorno branco de figurinha (4 drop-shadow de 0 blur). O pai esmaece o pé do recorte com
+              mask linear-gradient, para ele fundir com o cartão. Ordem dos pais: máscara de fade > filtro > máscara SVG.
+           4. Parallax: fundo (pintura grande e apagada) anda devagar, cartão anda com a câmera, recorte anda um pouco
+              mais e cresce um pouco mais. Câmera (#gc-cam) sobe em power2.inOut quando a fala pede espaço.
+           Zona do texto: y 250 a 1430, x 72 a 1008. Imagem pode sangrar. */
+        @font-face { font-family: "Instrument Sans"; font-weight: 400 700; src: url("assets/marca/instrument-sans-latin-v1.woff2") format("woff2"); }
+        @font-face { font-family: "Literata"; font-weight: 200 900; src: url("assets/marca/literata-latin-v2.woff2") format("woff2"); }
+
+        #root { position: absolute; inset: 0; overflow: hidden; background: #1b1c1e; color: #f5f5f7; font-family: "Instrument Sans", sans-serif; }
+
+        /* fundo: a mesma pintura, grande, apagada e desfocada, bem atrás (camada lenta do parallax) */
+        .gc-fundo-arte { position: absolute; left: -260px; top: -120px; width: 1600px; height: 2386px; opacity: 0.16;
+          background: url("assets/arte/velazquez-cristo.jpg") center / 100% 100% no-repeat; filter: blur(14px) grayscale(0.4) brightness(0.8); }
+
+        #gc-saida, #gc-tremor, #gc-cam { position: absolute; inset: 0; }
+        #gc-colagem { position: absolute; inset: 0; transform-origin: 540px 900px; }
+
+        /* cartão de papel rasgado: x 160 a 920, y 588 a 1116; janela x 176 a 904, y 604 a 1100 */
+        .gc-cartao { position: absolute; left: 160px; top: 588px; width: 760px; height: 528px; transform: rotate(-1.4deg);
+          filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.6)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); }
+        .gc-papel { position: absolute; inset: 0; background-color: #efeeeb; }
+        .gc-janela { position: absolute; left: 16px; top: 16px; right: 16px; bottom: 16px; overflow: hidden; }
+        /* pintura em 1040 × 1551 com o canto em (20, 325) do quadro; dentro da janela, o mesmo lugar */
+        .gc-tela { position: absolute; left: -156px; top: -279px; width: 1040px; height: 1551px;
+          background: url("assets/arte/velazquez-cristo.jpg") 0 0 / 100% 100% no-repeat; filter: brightness(0.78) contrast(1.06); }
+        .gc-fita { position: absolute; width: 150px; height: 42px; background: rgba(226, 219, 200, 0.72); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+        #gc-fita-a { left: 112px; top: 1070px; transform: rotate(32deg); }
+        #gc-fita-b { left: 828px; top: 1074px; transform: rotate(-28deg); }
+
+        /* recorte: a mesma caixa da pintura, no quadro */
+        .gc-recorte-fade { position: absolute; left: 20px; top: 325px; width: 1040px; height: 1551px;
+          -webkit-mask-image: linear-gradient(#000 39%, transparent 46%); mask-image: linear-gradient(#000 39%, transparent 46%); }
+        .gc-recorte-contorno { position: absolute; inset: 0;
+          filter: drop-shadow(4px 0 0 #f5f3ee) drop-shadow(-4px 0 0 #f5f3ee) drop-shadow(0 4px 0 #f5f3ee) drop-shadow(0 -4px 0 #f5f3ee) drop-shadow(0 20px 22px rgba(0, 0, 0, 0.55)); }
+        .gc-recorte { position: absolute; inset: 0; background: url("assets/arte/velazquez-cristo.jpg") 0 0 / 100% 100% no-repeat;
+          -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+
+        /* texto */
+        .gc-rotulo { position: absolute; left: 168px; top: 1140px; font: 500 28px/1 "Instrument Sans"; letter-spacing: 0.01em; color: rgba(255, 255, 255, 0.7); white-space: nowrap; }
+        .gc-titulo { position: absolute; left: 72px; right: 72px; text-align: center; font: 600 84px/97px "Literata"; letter-spacing: 0; color: #f5f5f7; white-space: nowrap; }
+        #gc-t1 { top: 1196px; }
+        #gc-t2 { top: 1293px; }
+        .gc-p { display: inline-block; }
+        #gc-tudo { position: relative; display: inline-block; }
+        #gc-risco { position: absolute; left: -6px; right: -10px; bottom: -6px; height: 26px; width: calc(100% + 16px); overflow: visible; }
+        .gc-q1 { position: absolute; left: 72px; right: 72px; top: 1430px; text-align: center; font: 600 66px/76px "Literata"; color: #f5f5f7; white-space: nowrap; }
+        .gc-q2 { position: absolute; left: 72px; right: 72px; top: 1508px; text-align: center; font: 600 150px/160px "Literata"; letter-spacing: -0.012em; color: #c9a227; white-space: nowrap; }
+        #gc-purg { position: relative; display: inline-block; transform-origin: 50% 60%; }
+        #gc-estrela { position: absolute; right: 8px; top: -118px; width: 96px; height: 96px; overflow: visible;
+          filter: drop-shadow(0 0 10px rgba(201, 162, 39, 0.85)) drop-shadow(0 0 26px rgba(201, 162, 39, 0.45)); }
+
+        .gc-grao { position: absolute; left: -40px; top: -40px; width: 2700px; height: 3200px; opacity: 0.13; mix-blend-mode: overlay; pointer-events: none;
+          background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -0.2'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>"); }
+        .gc-vinheta { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 85% 70% at 50% 46%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%); }
+      </style>
+
+      <div id="root" data-composition-id="gancho" data-width="1080" data-height="1920">
+        <div id="gc-saida">
+          <div id="gc-fundo" class="gc-fundo-arte" data-layout-allow-overflow></div>
+          <div id="gc-tremor">
+            <div id="gc-cam" data-layout-allow-overflow>
+              <div id="gc-colagem" data-layout-allow-overflow>
+                <div id="gc-cartao" class="gc-cartao">
+                  <div id="gc-papel" class="gc-papel"><div class="gc-janela"><div id="gc-tela" class="gc-tela"></div></div></div>
+                </div>
+                <div id="gc-fita-a" class="gc-fita"></div>
+                <div id="gc-fita-b" class="gc-fita"></div>
+                <div id="gc-recorte-fade" class="gc-recorte-fade" data-layout-allow-overflow>
+                  <div class="gc-recorte-contorno"><div id="gc-recorte" class="gc-recorte"></div></div>
+                </div>
+                <div id="gc-rotulo" class="gc-rotulo">Diego Velázquez · Cristo crucificado · c. 1632</div>
+              </div>
+
+              <div id="gc-t1" class="gc-titulo">Cristo pagou <span id="gc-tudo">tudo<svg id="gc-risco" viewBox="0 0 300 26" preserveAspectRatio="none"><path id="gc-risco-l" d="M4 15 C 60 9, 120 19, 180 12 S 270 10, 296 14" fill="none" stroke="#f5f5f7" stroke-width="6" stroke-linecap="round" /></svg></span></div>
+              <div id="gc-t2" class="gc-titulo"><span class="gc-p" id="gc-na">na</span> <span class="gc-p" id="gc-cruz">cruz,</span></div>
+              <div id="gc-q1" class="gc-q1" data-layout-allow-overflow><span class="gc-p gc-qp">por</span> <span class="gc-p gc-qp">que</span> <span class="gc-p gc-qp">existe</span> <span class="gc-p gc-qp">o</span></div>
+              <div id="gc-q2" class="gc-q2" data-layout-allow-overflow><span id="gc-purg">purgatório?<svg id="gc-estrela" viewBox="0 0 120 120"><path fill="#c9a227" d="M60,8 C64,34 68,40 92,46 C68,52 64,58 60,84 C56,58 52,52 28,46 C52,40 56,34 60,8 Z" /><path fill="#c9a227" d="M60,84 C57,96 54,104 48,116 L60,112 L72,116 C66,104 63,96 60,84 Z" /><circle fill="#FFFFFF" cx="60" cy="46" r="2.6" /></svg></span></div>
+            </div>
+          </div>
+        </div>
+        <div id="gc-grao" class="gc-grao" data-layout-allow-overflow></div>
+        <div class="gc-vinheta"></div>
+      </div>
+
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const R = document.querySelector("#root[data-composition-id='gancho']") || document;
+          const $ = (s) => R.querySelector(s);
+          const INICIO = 0; // início da cena no tempo do código (o do briefings/palavras-voz.json)
+          const T0 = VOZ.w(INICIO);
+          const a = (t) => +(VOZ.w(t) - T0).toFixed(3);
+          const nitido = (el, t) => tl.fromTo(el, { filter: "blur(3px)" }, { filter: "blur(0px)", duration: 0.15, ease: "power1.out" }, t); // régua: blur ≤ 3 px, só nos primeiros 0,15 s
+
+          // Fala (início de cada palavra, tempo do código):
+          // Se@0.10 Cristo@0.26 já@0.62 pagou@0.74 tudo@1.12 na@1.34 cruz,@1.48 | por@2.16 que@2.32 existe@2.42 o@2.68
+          // purgatório?@2.74 (fim 3,26) | isca entra por cima a partir de 3,72
+
+          // ---------- papel rasgado: borda serrilhada com semente (determinística) ----------
+          function semente(s) { return function () { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+          function rasgado(w, h, passo, fundo, seed) {
+            const r = semente(seed), p = [];
+            const j = () => (r() * fundo).toFixed(1);
+            for (let x = 0; x < w; x += passo * (0.6 + r() * 0.8)) p.push(`${x.toFixed(1)}px ${j()}px`);
+            for (let y = 0; y < h; y += passo * (0.6 + r() * 0.8)) p.push(`${(w - j()).toFixed(1)}px ${y.toFixed(1)}px`);
+            for (let x = w; x > 0; x -= passo * (0.6 + r() * 0.8)) p.push(`${x.toFixed(1)}px ${(h - j()).toFixed(1)}px`);
+            for (let y = h; y > 0; y -= passo * (0.6 + r() * 0.8)) p.push(`${j()}px ${y.toFixed(1)}px`);
+            return `polygon(${p.join(", ")})`;
+          }
+          const papel = $("#gc-papel");
+          papel.style.clipPath = papel.style.webkitClipPath = rasgado(760, 528, 11, 6, 1632);
+          papel.style.backgroundImage = getComputedStyle($("#gc-grao")).backgroundImage;
+          papel.style.backgroundBlendMode = "multiply";
+
+          // ---------- recorte: cruz + Cristo, em % da pintura (traçado sobre a pintura em grade) ----------
+          const formas = [
+            "M41.5 1H62V5.9H41.5Z", "M46 5.6H57V8.2H46Z", "M1.6 7.9H97.8V14.65H1.6Z", "M40.6 14H59.6V17.6H40.6Z",
+            "M9.3 8L9.8 7.3L10.8 7.4L11.5 8Z",
+            // braço esquerdo de quem olha
+            "M16.3 14.4L21.5 14.4L24 16L27.5 17.8L31 19L34.5 20L38 21L41.2 21.8L41.2 26.6L40 26L38 24.6L35 23.4L31.5 21.8L28 20.2L24.5 18.8L21 17L18 15.6Z",
+            // braço direito de quem olha
+            "M81.3 14.4L86.6 14.4L84 15.6L80 17.2L76 18.4L72 19.6L68 21L64.5 22L62 23.5L61 25L57.8 25L57.5 20.3L60 19.9L65 19L70 17.6L74 16.6L78 15.6Z",
+            // cabeça e tronco
+            "M42.4 17.2L43.3 15.9L46 15L50 14.9L53 15.3L55.6 16.4L57.4 18.2L57.3 20.4L58.6 21L61 25L60.3 27L59.6 30L58.4 34L57.8 37L57.5 40L59.5 43L60.2 46L60.5 56L39.8 56L40 46L40.2 44L41.5 42.5L42.8 40L42.8 37L42.3 34L41.6 31L40.8 28L40 26L40.9 22L41 20.5L40.4 18.6Z",
+          ];
+          const svgMascara = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path fill='white' d='${formas.join(" ")}'/></svg>`;
+          const rec = $("#gc-recorte");
+          rec.style.webkitMaskImage = rec.style.maskImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svgMascara)}")`;
+
+          // ---------- quadro 0: tudo já montado; o que se move desde o 0 ----------
+          // grão tremendo (~12 qps): saltos de 36 px num ruído sem período visível
+          tl.fromTo("#gc-grao", { x: 0, y: 0 }, { x: -1584, y: -1188, duration: a(4.12), ease: "steps(48)" }, 0);
+          // Ken Burns lento na colagem (fundo, cartão e recorte juntos)
+          tl.fromTo("#gc-colagem", { scale: 1 }, { scale: 1.02, duration: a(1.34), ease: "none" }, 0);
+          // parallax contínuo: o recorte flutua um pouco à frente do cartão; o fundo anda devagar ao contrário
+          tl.fromTo("#gc-recorte-fade", { x: 0, y: 0, scale: 1 }, { x: -3, y: -12, scale: 1.018, duration: a(3.76), ease: "sine.inOut" }, 0);
+          tl.fromTo("#gc-fundo", { x: 0, y: 0, scale: 1 }, { x: 24, y: 30, scale: 1.04, duration: a(3.76), ease: "none" }, 0);
+
+          // «tudo» (1,12): risco à mão sob a palavra
+          tl.fromTo("#gc-risco-l", { strokeDasharray: 300, strokeDashoffset: 300 }, { strokeDashoffset: 0, duration: 0.36, ease: "power2.out" }, a(1.12));
+
+          // «na cruz» (1,34 · 1,48): a segunda linha monta palavra a palavra e a imagem se aproxima
+          tl.fromTo("#gc-na", { autoAlpha: 0, yPercent: 45 }, { autoAlpha: 1, yPercent: 0, duration: 0.42, ease: "expo.out" }, a(1.34)); nitido("#gc-na", a(1.34));
+          tl.fromTo("#gc-cruz", { autoAlpha: 0, yPercent: 45 }, { autoAlpha: 1, yPercent: 0, duration: 0.42, ease: "expo.out" }, a(1.48)); nitido("#gc-cruz", a(1.48));
+          tl.to("#gc-colagem", { scale: 1.05, duration: 0.9, ease: "power2.inOut" }, a(1.34));
+
+          // «por que existe o» (2,16): a câmera sobe e abre espaço; o título recua para o segundo plano; a pergunta monta
+          const P = a(2.16);
+          tl.to("#gc-cam", { y: -262, duration: 0.6, ease: "power2.inOut" }, P);
+          tl.to("#gc-fundo", { yPercent: -3, duration: 0.6, ease: "power2.inOut" }, P); // fundo sobe menos: parallax da câmera
+          tl.to("#gc-recorte-fade", { yPercent: -0.9, duration: 0.6, ease: "power2.inOut" }, P); // recorte sobe mais
+          tl.to(["#gc-t1", "#gc-t2"], { opacity: 0.6, duration: 0.45, ease: "power2.inOut" }, P);
+          const qp = R.querySelectorAll(".gc-qp");
+          [2.16, 2.32, 2.42, 2.68].forEach((t, i) => {
+            tl.fromTo(qp[i], { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.34, ease: "expo.out" }, a(t)); nitido(qp[i], a(t));
+          });
+
+          // «purgatório?» (2,74): carimbo dourado, a mesa sente o golpe, a estrela-guia acende
+          const G = a(2.74);
+          tl.fromTo("#gc-purg", { autoAlpha: 0, scale: 1.16 }, { autoAlpha: 1, scale: 1, duration: 0.3, ease: "expo.out" }, G); nitido("#gc-purg", G);
+          tl.fromTo("#gc-tremor", { y: 0 }, { keyframes: { y: [0, 9, -4, 2, 0] }, duration: 0.3, ease: "power2.out" }, G + 0.06);
+          tl.fromTo("#gc-estrela", { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "expo.out" }, G + 0.14);
+
+          // saída (3,76 a 4,08): a página da colagem vira para cima; a isca já entra por cima desde 3,72
+          const S = a(3.76);
+          tl.to("#gc-saida", { y: -340, rotation: -3, autoAlpha: 0, duration: 0.32, ease: "power3.in" }, S);
+
+          window.__timelines["gancho"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

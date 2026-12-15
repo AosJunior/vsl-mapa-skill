@@ -1,0 +1,64 @@
+/* Legenda sincronizada (cena "legenda", z 40; o efeito de borda é a camada "legenda-borda", z 10, logo acima do
+   vídeo e abaixo do conteúdo das outras cenas).
+   Uma linha por bloco, centralizada. SF Pro Display Bold, branco, sombra macia com deslocamento.
+   Palavra ainda não falada fica apagada; acende quando é dita (letra sincronizada do Apple Music).
+   A cor de cada palavra vem do update (branco, ou a cor do Claude nos destaques). */
+
+#cena-legenda .lg-janela {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+#cena-legenda .lg-linha {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  text-align: center;
+  white-space: nowrap;
+  font-family: var(--sf-display);
+  font-weight: 700;
+  font-size: 60px;
+  line-height: 1;
+  letter-spacing: -0.012em;
+  color: #fff;
+  font-kerning: normal;
+  text-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.22),
+    0 5px 22px rgba(0, 0, 0, 0.4);
+  transform-origin: 50% 60%;
+}
+
+/* em tela cheia a linha fica sobre o vídeo nítido (linhas do painel na tela do Mac, cabelo): a sombra
+   ganha uma camada larga que escurece o fundo atrás das letras, sem caixa */
+#cena-legenda .lg-topo {
+  text-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.42),
+    0 4px 16px rgba(0, 0, 0, 0.55),
+    0 8px 44px rgba(0, 0, 0, 0.6);
+}
+
+/* efeito de borda do iOS 26 (desfoca e escurece o que está sob a barra) atrás da linha do topo quando o fundo é a
+   tela do Mac: um canvas com o quadro do vídeo em desfoque progressivo (camadas desenhadas no update, cada uma
+   com a sua máscara), forte atrás das letras e sumindo aos poucos até y 560; sem borda nem caixa */
+#cena-legenda-borda .lg-borda {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1080px;
+  height: 560px;
+  display: none;
+}
+
+#cena-legenda .lg-p {
+  display: inline-block;
+}
+
+/* sonda para medir a linha de base da fonte */
+#cena-legenda .lg-sonda {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+}

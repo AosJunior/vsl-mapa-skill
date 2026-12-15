@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        /* Virada (26,98 a 33,23 s) · «Pense em alguém perdoado de um vício. O perdão foi total. Mas o coração ainda leva
+           tempo para desaprender.» Exemplo: Rembrandt, O retorno do filho pródigo (c. 1668), Lucas 15. O pai abraça o
+           filho inteiro (perdão total), mas o filho chega descalço, com a sandália gasta (a marca que fica).
+           Colagem VOX no padrão do gancho: carvão + grão feTurbulence + vinheta, a obra desfocada a 16 % atrás, cartão de
+           papel rasgado com fita, o pai (cabeça e manto) saltando do cartão com contorno de figurinha, arte como fundo
+           CSS (nunca <img>), rótulo depois do recorte no DOM.
+           Câmera dentro do cartão (#vi-tela): a pintura mora em 3,6 px por px da prévia de 766 × 1000 (2757,6 × 3600) e
+           a vista é x, y, scale com origem 0 0 (função vista()). Plano geral (escala 1,3), mãos do pai (escala 3,6),
+           pés descalços (escala 3,6). O recorte só existe no plano geral e volta ao cartão antes do zoom.
+           Legenda desligada de 27,0 a 32,9: o texto da tela carrega a frase. Tipografia pela correção de 31/10:
+           Literata 600 para frase, «total» e «desaprender» grandes e douradas (fonte única, 01/11).
+           Entrada de texto com blur de 3 px só nos primeiros 0,15 s.
+           Zona do texto: y 250 a 1430, x 72 a 1008. */
+        @font-face { font-family: "Instrument Sans"; font-weight: 400 700; src: url("assets/marca/instrument-sans-latin-v1.woff2") format("woff2"); }
+        @font-face { font-family: "Literata"; font-weight: 200 900; src: url("assets/marca/literata-latin-v2.woff2") format("woff2"); }
+
+        #root { position: absolute; inset: 0; overflow: hidden; color: #f5f5f7; font-family: "Instrument Sans", sans-serif; }
+        #vi-entrada, #vi-saida, #vi-cam { position: absolute; inset: 0; }
+        .vi-base { position: absolute; inset: 0; background: #1b1c1e; }
+
+        /* fundo: a mesma pintura, grande, apagada e desfocada (camada lenta do parallax) */
+        .vi-fundo-arte { position: absolute; left: -220px; top: -160px; width: 1520px; height: 1983px; opacity: 0.16;
+          background: url("assets/arte/rembrandt-filho-prodigo.jpg") center / 100% 100% no-repeat; filter: blur(14px) grayscale(0.3) brightness(0.8); }
+
+        #vi-colagem { position: absolute; inset: 0; transform-origin: 540px 1036px; }
+        /* mesa: a caixa do cartão (x 110 a 970, y 724 a 1360), girada; cartão, fitas e recorte giram juntos */
+        #vi-mesa { position: absolute; left: 110px; top: 724px; width: 860px; height: 636px; transform: rotate(-1.2deg); }
+        .vi-cartao { position: absolute; inset: 0;
+          filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.6)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); }
+        .vi-papel { position: absolute; inset: 0; background-color: #efeeeb; }
+        /* janela 828 × 604 */
+        .vi-janela { position: absolute; left: 16px; top: 16px; right: 16px; bottom: 16px; overflow: hidden; background: #241b12; }
+        .vi-tela { position: absolute; left: 0; top: 0; width: 2757.6px; height: 3600px; transform-origin: 0 0;
+          background: url("assets/arte/rembrandt-filho-prodigo.jpg") 0 0 / 100% 100% no-repeat; filter: brightness(0.92) contrast(1.05); }
+        /* luz dourada suave sobre as mãos (por cima da pintura, dentro da janela) */
+        .vi-luz { position: absolute; inset: 0; mix-blend-mode: screen; opacity: 0;
+          background: radial-gradient(ellipse 46% 52% at 50% 46%, rgba(241, 215, 122, 0.55) 0%, rgba(201, 162, 39, 0.22) 45%, rgba(201, 162, 39, 0) 78%); }
+        .vi-sombra { position: absolute; inset: 0; pointer-events: none;
+          background: radial-gradient(ellipse 80% 75% at 50% 50%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.35) 100%); }
+        .vi-fita { position: absolute; width: 150px; height: 42px; background: rgba(226, 219, 200, 0.72); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+        #vi-fita-a { left: -50px; top: -4px; transform: rotate(-34deg); }
+        #vi-fita-b { left: 760px; top: 0px; transform: rotate(30deg); }
+
+        /* recorte (o pai: cabeça e manto) na mesma caixa e no mesmo lugar da pintura do plano geral:
+           2757,6 × 3600 a escala 0,36111 = 995,8 × 1300, canto em (16 − 30, 16 − 611) da mesa */
+        .vi-recorte-fade { position: absolute; left: -14px; top: -595px; width: 995.8px; height: 1300px; transform-origin: 30% 47%;
+          -webkit-mask-image: linear-gradient(#000 44.5%, transparent 48.5%); mask-image: linear-gradient(#000 44.5%, transparent 48.5%); }
+        .vi-recorte-contorno { position: absolute; inset: 0;
+          filter: drop-shadow(4px 0 0 #f5f3ee) drop-shadow(-4px 0 0 #f5f3ee) drop-shadow(0 4px 0 #f5f3ee) drop-shadow(0 -4px 0 #f5f3ee) drop-shadow(0 20px 22px rgba(0, 0, 0, 0.55)); }
+        .vi-recorte { position: absolute; inset: 0; background: url("assets/arte/rembrandt-filho-prodigo.jpg") 0 0 / 100% 100% no-repeat;
+          filter: brightness(0.92) contrast(1.05);
+          -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+
+        /* texto */
+        .vi-rotulo { position: absolute; left: 118px; top: 1378px; font: 500 28px/1 "Instrument Sans"; letter-spacing: 0.01em; color: rgba(255, 255, 255, 0.7); white-space: nowrap; }
+        .vi-ref { position: absolute; left: 72px; right: 72px; top: 252px; text-align: center; font: 600 30px/1 "Instrument Sans";
+          letter-spacing: 0.2em; color: rgba(245, 245, 247, 0.8); white-space: nowrap; }
+        .vi-linha { position: absolute; left: 72px; right: 72px; text-align: center; white-space: nowrap; color: #f5f5f7; }
+        .vi-frase { font: 600 76px/88px "Literata"; letter-spacing: -0.005em; }
+        .vi-p { display: inline-block; }
+        #vi-a1 { top: 296px; }
+        #vi-a2 { top: 384px; }
+        #vi-b1 { top: 290px; }
+        #vi-b2 { top: 370px; font: 600 200px/204px "Literata"; letter-spacing: -0.012em; color: #c9a227; text-shadow: 0 0 30px rgba(201, 162, 39, 0.3); }
+        #vi-total { display: inline-block; transform-origin: 50% 62%; }
+        #vi-c1 { top: 272px; }
+        #vi-c2 { top: 360px; }
+        #vi-c3 { top: 446px; font: 600 150px/160px "Literata"; letter-spacing: -0.01em; color: #c9a227; }
+        #vi-desap { display: inline-block; transform-origin: 50% 80%; }
+
+        .vi-grao { position: absolute; left: -40px; top: -40px; width: 2700px; height: 3200px; opacity: 0.13; mix-blend-mode: overlay; pointer-events: none;
+          background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -0.2'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>"); }
+        .vi-vinheta { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 85% 70% at 50% 46%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%); }
+      </style>
+
+      <div id="root" data-composition-id="virada" data-width="1080" data-height="1920">
+        <div id="vi-entrada">
+          <div class="vi-base"></div>
+          <div id="vi-saida">
+            <div id="vi-fundo" class="vi-fundo-arte" data-layout-allow-overflow></div>
+            <div id="vi-cam" data-layout-allow-overflow>
+              <div id="vi-colagem" data-layout-allow-overflow>
+                <div id="vi-mesa" data-layout-allow-overflow>
+                  <div id="vi-cartao" class="vi-cartao">
+                    <div id="vi-papel" class="vi-papel"><div class="vi-janela">
+                      <div id="vi-tela" class="vi-tela" data-layout-allow-overflow></div>
+                      <div id="vi-luz" class="vi-luz"></div>
+                      <div class="vi-sombra"></div>
+                    </div></div>
+                  </div>
+                  <div id="vi-fita-a" class="vi-fita"></div>
+                  <div id="vi-fita-b" class="vi-fita"></div>
+                  <div id="vi-recorte-fade" class="vi-recorte-fade" data-layout-allow-overflow>
+                    <div class="vi-recorte-contorno"><div id="vi-recorte" class="vi-recorte"></div></div>
+                  </div>
+                </div>
+              </div>
+              <div id="vi-rotulo" class="vi-rotulo">Rembrandt · O retorno do filho pródigo · c. 1668</div>
+
+              <div id="vi-ref" class="vi-ref">LUCAS 15</div>
+              <div id="vi-a1" class="vi-linha vi-frase"><span class="vi-p vi-pa">Pense</span> <span class="vi-p vi-pa">em</span> <span class="vi-p vi-pa">alguém</span></div>
+              <div id="vi-a2" class="vi-linha vi-frase"><span class="vi-p vi-pa">perdoado</span> <span class="vi-p vi-pa">de</span> <span class="vi-p vi-pa">um</span> <span class="vi-p vi-pa">vício.</span></div>
+              <div id="vi-b1" class="vi-linha vi-frase"><span class="vi-p vi-pb">O</span> <span class="vi-p vi-pb">perdão</span> <span class="vi-p vi-pb">foi</span></div>
+              <div id="vi-b2" class="vi-linha"><span id="vi-total">total.</span></div>
+              <div id="vi-c1" class="vi-linha vi-frase"><span class="vi-p vi-pc">Mas</span> <span class="vi-p vi-pc">o</span> <span class="vi-p vi-pc">coração</span> <span class="vi-p vi-pc">ainda</span></div>
+              <div id="vi-c2" class="vi-linha vi-frase"><span class="vi-p vi-pc">leva</span> <span class="vi-p vi-pc">tempo</span> <span class="vi-p vi-pc">para</span></div>
+              <div id="vi-c3" class="vi-linha"><span id="vi-desap">desaprender.</span></div>
+            </div>
+          </div>
+        </div>
+        <div id="vi-grao" class="vi-grao" data-layout-allow-overflow></div>
+        <div class="vi-vinheta"></div>
+      </div>
+
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const R = document.querySelector("#root[data-composition-id='virada']") || document;
+          const $ = (s) => R.querySelector(s);
+          const INICIO = 26.98; // início da cena no tempo do código (o do briefings/palavras-voz.json)
+          const T0 = VOZ.w(INICIO);
+          const a = (t) => +(VOZ.w(t) - T0).toFixed(3);
+          const DUR = 6.25;
+
+          // Fala (início de cada palavra, tempo do código):
+          // Pense@27.04 em@27.28 alguém@27.38 perdoado@27.64 de@28.10 um@28.18 vício.@28.30 | O@28.90 perdão@29.00
+          // foi@29.36 total.@29.52 | Mas@30.26 o@30.38 coração@30.46 ainda@30.90 leva@31.12 tempo@31.40 para@31.68
+          // desaprender.@31.84 | (prova1 entra por cima em 32,83: A@32.90)
+
+          // ---------- papel rasgado: borda serrilhada com semente (determinística) ----------
+          function semente(s) { return function () { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+          function rasgado(w, h, passo, fundo, seed) {
+            const r = semente(seed), p = [];
+            const j = () => (r() * fundo).toFixed(1);
+            for (let x = 0; x < w; x += passo * (0.6 + r() * 0.8)) p.push(`${x.toFixed(1)}px ${j()}px`);
+            for (let y = 0; y < h; y += passo * (0.6 + r() * 0.8)) p.push(`${(w - j()).toFixed(1)}px ${y.toFixed(1)}px`);
+            for (let x = w; x > 0; x -= passo * (0.6 + r() * 0.8)) p.push(`${x.toFixed(1)}px ${(h - j()).toFixed(1)}px`);
+            for (let y = h; y > 0; y -= passo * (0.6 + r() * 0.8)) p.push(`${j()}px ${y.toFixed(1)}px`);
+            return `polygon(${p.join(", ")})`;
+          }
+          const papel = $("#vi-papel");
+          papel.style.clipPath = papel.style.webkitClipPath = rasgado(860, 636, 11, 6, 1668);
+          papel.style.backgroundImage = getComputedStyle($("#vi-grao")).backgroundImage;
+          papel.style.backgroundBlendMode = "multiply";
+
+          // ---------- recorte: cabeça e manto vermelho do pai, em % da pintura (traçado sobre a pintura em grade) ----------
+          const formas = [
+            "M10 52L10 50.8L10.5 48.5L13 45.4L16 42.3L20 38.5L23 36.2L24.4 35.3L24.8 33.1L26.4 31.2L28.5 30.2L31 29.9L33.5 30.8" +
+            "L35 33.3L35.3 35.3L37 36.1L40 38L43 41.5L45 44.5L46.5 48.4L47.5 52Z",
+          ];
+          const svgMascara = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path fill='white' d='${formas.join(" ")}'/></svg>`;
+          const rec = $("#vi-recorte");
+          rec.style.webkitMaskImage = rec.style.maskImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svgMascara)}")`;
+
+          // ---------- câmera dentro do cartão ----------
+          // vista(cx, cy, k): ponto (cx, cy) da prévia 766 × 1000 no centro da janela (414, 302), escala k × 3,6
+          const S = 3.6;
+          const vista = (cx, cy, k) => ({ x: +(414 - k * S * cx).toFixed(2), y: +(302 - k * S * cy).toFixed(2), scale: k });
+          const K0 = 1.3 / S; // plano geral: prévia (30, 470) no canto da janela
+          const GERAL = { x: -30, y: -611, scale: K0 };
+          const MAOS = [211, 595]; // as duas mãos do pai nas costas do filho
+          const PES = [160, 900]; // pé descalço, a sandália caída e gasta, o outro pé
+          gsap.set("#vi-tela", GERAL);
+
+          // texto: entra subindo, com blur de 3 px só nos primeiros 0,15 s
+          const entra = (el, t, y) => {
+            tl.fromTo(el, { autoAlpha: 0, y: y == null ? 22 : y }, { autoAlpha: 1, y: 0, duration: 0.34, ease: "expo.out" }, t);
+            tl.fromTo(el, { filter: "blur(3px)" }, { filter: "blur(0px)", duration: 0.15, ease: "power1.out" }, t);
+          };
+          const sai = (els, t) => tl.to(els, { autoAlpha: 0, y: -16, duration: 0.22, ease: "power3.in" }, t);
+
+          // ---------- desde o 0 ----------
+          tl.fromTo("#vi-grao", { x: 0, y: 0 }, { x: -1404, y: -1080, duration: DUR, ease: "steps(75)" }, 0);
+          tl.fromTo("#vi-fundo", { x: 0, y: 0, scale: 1 }, { x: 26, y: 34, scale: 1.05, duration: a(32.83), ease: "none" }, 0);
+
+          // entrada (26,98 a 27,3): a premissa vira a página para cima; por baixo dela o cartão sobe já colado
+          tl.fromTo("#vi-entrada", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.28, ease: "power2.inOut" }, 0);
+          tl.fromTo("#vi-colagem", { y: 320, rotation: 4 }, { y: 0, rotation: 0, duration: 0.8, ease: "expo.out" }, 0);
+          tl.fromTo(["#vi-fita-a", "#vi-fita-b"], { autoAlpha: 0, scale: 1.3 }, { autoAlpha: 1, scale: 1, duration: 0.22, ease: "power3.out", stagger: 0.07 }, a(27.26));
+          tl.fromTo("#vi-rotulo", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power2.out" }, a(27.38));
+          // Ken Burns lento no cartão até «O perdão»
+          tl.fromTo("#vi-colagem", { scale: 1 }, { scale: 1.02, duration: a(28.9), ease: "none" }, 0);
+
+          // ---------- 1) 27,04 «Pense em alguém perdoado de um vício» + «Lucas 15» ----------
+          entra("#vi-ref", a(27.04), 10);
+          const pa = R.querySelectorAll(".vi-pa");
+          [27.04, 27.28, 27.38, 27.64, 28.1, 28.18, 28.3].forEach((t, i) => entra(pa[i], a(t)));
+          // «perdoado» (27,64): o pai descola do cartão e flutua um pouco à frente
+          tl.fromTo("#vi-recorte-fade", { x: 0, y: 0, scale: 1 }, { x: -2, y: -8, scale: 1.02, duration: 0.6, ease: "power3.out" }, a(27.64));
+          tl.fromTo("#vi-recorte-fade", { x: -2, y: -8, scale: 1.02 }, { x: -3, y: -12, scale: 1.028, immediateRender: false, duration: a(28.6) - a(28.24), ease: "sine.inOut" }, a(28.24));
+          // o recorte volta ao cartão e some antes do zoom; a frase sai
+          tl.fromTo("#vi-recorte-fade", { x: -3, y: -12, scale: 1.028, autoAlpha: 1 }, { x: 0, y: 0, scale: 1, autoAlpha: 0, immediateRender: false, duration: 0.26, ease: "power2.in" }, a(28.62));
+          sai(["#vi-ref", "#vi-a1", "#vi-a2"], a(28.8));
+
+          // ---------- 2) 29,00 «O perdão foi total»: zoom nas mãos do pai, luz dourada suave ----------
+          const pb = R.querySelectorAll(".vi-pb");
+          [28.96, 29.0, 29.36].forEach((t, i) => entra(pb[i], a(t)));
+          tl.fromTo("#vi-tela", GERAL, { ...vista(MAOS[0], MAOS[1], 1), immediateRender: false, duration: 1.0, ease: "power2.inOut" }, a(28.92));
+          tl.fromTo("#vi-colagem", { scale: 1.02 }, { scale: 1.05, immediateRender: false, duration: 1.0, ease: "power2.inOut" }, a(28.92));
+          tl.fromTo("#vi-luz", { opacity: 0 }, { opacity: 0.75, duration: 0.7, ease: "power2.inOut" }, a(29.2));
+          // «total» (29,52): a palavra chega grande e dourada; a luz se abre um pouco mais
+          const Tt = a(29.52);
+          tl.fromTo("#vi-total", { autoAlpha: 0, scale: 1.12 }, { autoAlpha: 1, scale: 1, duration: 0.42, ease: "expo.out" }, Tt);
+          tl.fromTo("#vi-total", { filter: "blur(3px)" }, { filter: "blur(0px)", duration: 0.15, ease: "power1.out" }, Tt);
+          tl.fromTo("#vi-luz", { opacity: 0.75 }, { opacity: 1, immediateRender: false, duration: 0.4, ease: "power2.out" }, Tt + 0.1);
+          // depois do zoom, as mãos seguem chegando bem devagar
+          tl.fromTo("#vi-tela", vista(MAOS[0], MAOS[1], 1), { ...vista(MAOS[0], MAOS[1], 1.035), duration: a(30.22) - a(29.92), ease: "none", immediateRender: false }, a(29.92));
+
+          // ---------- 3) 30,26 «Mas o coração ainda leva tempo»: a câmera desce para os pés descalços ----------
+          sai(["#vi-b1", "#vi-b2"], a(30.04));
+          tl.fromTo("#vi-luz", { opacity: 1 }, { opacity: 0, immediateRender: false, duration: 0.6, ease: "power2.inOut" }, a(30.2));
+          tl.fromTo("#vi-tela", vista(MAOS[0], MAOS[1], 1.035), { ...vista(PES[0], PES[1], 1), immediateRender: false, duration: 1.1, ease: "power2.inOut" }, a(30.26));
+          const pc = R.querySelectorAll(".vi-pc");
+          [30.26, 30.38, 30.46, 30.9, 31.12, 31.4, 31.68].forEach((t, i) => entra(pc[i], a(t)));
+          // nos pés, a câmera quase para: um avanço lento até a saída
+          tl.fromTo("#vi-tela", vista(PES[0], PES[1], 1), { ...vista(PES[0], PES[1], 1.05), duration: a(32.83) - a(31.36), ease: "none", immediateRender: false }, a(31.36));
+
+          // ---------- 4) 31,84 «desaprender»: a palavra desce devagar e assenta ----------
+          const D = a(31.84);
+          tl.fromTo("#vi-desap", { autoAlpha: 0, y: -30, scale: 1.05 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.7, ease: "power3.out" }, D);
+          tl.fromTo("#vi-desap", { filter: "blur(3px)" }, { filter: "blur(0px)", duration: 0.15, ease: "power1.out" }, D);
+
+          // saída (32,83 a 33,23): a página vira para cima; a prova1 já entra por cima
+          tl.to("#vi-saida", { y: -340, rotation: -3, autoAlpha: 0, duration: 0.4, ease: "power3.in" }, a(32.83));
+
+          window.__timelines["virada"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

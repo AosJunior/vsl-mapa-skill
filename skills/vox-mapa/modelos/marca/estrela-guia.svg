@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Estrela-guia, variante C (docs/design/brandbook.html §2 e §4): claro
+       carmim sobre marfim, escuro dourado sobre carvão. -->
+  <style>
+    .fundo { fill: #ECE7DD; }
+    .figura { fill: #8c2b2b; }
+    @media (prefers-color-scheme: dark) {
+      .fundo { fill: #19191b; }
+      .figura { fill: #c9a227; }
+    }
+  </style>
+  <rect class="fundo" width="120" height="120" rx="18" />
+  <path
+    class="figura"
+    d="M60,8 C64,34 68,40 92,46 C68,52 64,58 60,84 C56,58 52,52 28,46 C52,40 56,34 60,8 Z"
+  />
+  <path
+    class="figura"
+    d="M60,84 C57,96 54,104 48,116 L60,112 L72,116 C66,104 63,96 60,84 Z"
+  />
+  <circle fill="#FFFFFF" cx="60" cy="46" r="1.8" opacity="0.95" />
+</svg>

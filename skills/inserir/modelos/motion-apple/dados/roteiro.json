@@ -1,0 +1,214 @@
+{
+  "duracao": 92.7,
+  "video_fim": 92.1,
+  "quadro_some": 91.78,
+  "nota": "Tempos em segundos do vídeo cortado (decupagem/final.mp4). 'palco' = trechos em que o vídeo fica numa janela e o conteúdo ocupa a zona da geometria. Fora deles o vídeo fica em tela cheia. Cada trecho usa uma geometria de 'geometrias'.",
+  "trechos_video": [
+    {
+      "de": 0,
+      "ate": 5.03,
+      "fonte": "bruto1",
+      "tipo": "selfie"
+    },
+    {
+      "de": 5.03,
+      "ate": 63.63,
+      "fonte": "bruto2",
+      "tipo": "tela do Mac (sem rosto)"
+    },
+    {
+      "de": 63.63,
+      "ate": 92.1,
+      "fonte": "bruto3",
+      "tipo": "selfie"
+    }
+  ],
+  "palco": [
+    {
+      "de": -1,
+      "ate": 4.4,
+      "geo": "dividida",
+      "cena": "gancho (luta Claude × ChatGPT)"
+    },
+    {
+      "de": 4.4,
+      "ate": 32.62,
+      "geo": "palco",
+      "cena": "claude-code: mods → frameworks"
+    },
+    {
+      "de": 34.95,
+      "ate": 63.6,
+      "geo": "palco",
+      "cena": "arvore: orquestrador → KPIs → delegação → 720k"
+    },
+    {
+      "de": 65.9,
+      "ate": null,
+      "geo": "palco",
+      "cena": "prompt → print → janela de contexto → final"
+    }
+  ],
+  "geometrias": {
+    "palco": {
+      "x": 108,
+      "y": 866,
+      "w": 864,
+      "h": 744,
+      "r": 70,
+      "escala_video": 0.8,
+      "zona": {
+        "x": 80,
+        "y": 236,
+        "w": 920,
+        "h": 536
+      },
+      "legenda_base": 838
+    },
+    "dividida": {
+      "x": 0,
+      "y": 960,
+      "w": 1080,
+      "h": 960,
+      "r": 0,
+      "escala_video": 1.0,
+      "zona": {
+        "x": 0,
+        "y": 0,
+        "w": 1080,
+        "h": 960
+      },
+      "legenda_base": 900
+    }
+  },
+  "geometria": {
+    "legenda_cheia_base": 330,
+    "zona_conteudo": {
+      "x": 80,
+      "y": 236,
+      "w": 920,
+      "h": 536
+    },
+    "seguro": {
+      "topo": 230,
+      "base": 1600,
+      "trilho_direito_x": 960,
+      "trilho_direito_de_y": 1120
+    }
+  },
+  "foco": [
+    [
+      0,
+      540,
+      1040
+    ],
+    [
+      34.0,
+      540,
+      900
+    ]
+  ],
+  "zoom": [
+    [
+      0,
+      1.0
+    ],
+    [
+      33.7,
+      1.12
+    ],
+    [
+      63.6,
+      1.0
+    ],
+    [
+      65.2,
+      1.14
+    ],
+    [
+      65.9,
+      1.0
+    ]
+  ],
+  "deixas": {
+    "gancho_claude": 2.24,
+    "gancho_avanca": 2.46,
+    "gancho_impacto": 3.06,
+    "gancho_chatgpt": 3.32,
+    "gancho_presta": 4.3,
+    "gancho_atencao": 4.56,
+    "corte_tela": 5.03,
+    "todo_mundo": 5.12,
+    "lancou": 6.42,
+    "mods": 7.14,
+    "alterar": 8.44,
+    "interface": 8.92,
+    "claude_code": 9.68,
+    "mas_como": 10.76,
+    "vantagem": 12.0,
+    "frameworks": 14.28,
+    "video": 16.98,
+    "site": 17.66,
+    "codigo": 18.44,
+    "coloco": 19.74,
+    "aqui_band": 20.44,
+    "proprios": 21.4,
+    "esquecer": 23.04,
+    "funcionam": 23.92,
+    "cada": 24.94,
+    "itens": 26.22,
+    "faz": 26.64,
+    "nao_perco": 28.16,
+    "nenhuma": 28.84,
+    "skills": 29.98,
+    "atualizadas": 31.92,
+    "melhor": 33.0,
+    "esse_aqui": 34.08,
+    "controlar": 35.86,
+    "janela": 36.8,
+    "orquestrador": 37.86,
+    "subagents": 39.02,
+    "rodando": 39.86,
+    "rodando_agora": 40.84,
+    "tokens": 42.22,
+    "queimados": 42.94,
+    "orquestracao": 44.16,
+    "orquestrando": 47.24,
+    "funcao": 49.14,
+    "cada_um": 49.64,
+    "esse_agente": 50.28,
+    "n720": 52.42,
+    "mil": 52.86,
+    "tokens_720": 53.78,
+    "implementador": 54.8,
+    "revisor": 55.64,
+    "critico": 56.32,
+    "devolve": 57.14,
+    "implementador_2": 57.78,
+    "abre_outro": 58.56,
+    "gerindo": 60.06,
+    "bela_janela": 61.82,
+    "corte_selfie": 63.63,
+    "ah": 63.68,
+    "nao_sei": 65.2,
+    "simples": 65.92,
+    "descomplicado": 67.24,
+    "pede": 67.98,
+    "prompt_de": 68.8,
+    "prompt_ate": 76.44,
+    "entao": 76.44,
+    "print": 78.64,
+    "prompt_aqui": 79.12,
+    "facil": 79.96,
+    "resposta_ruim": 82.8,
+    "melhor_janela": 84.5,
+    "janela_contexto": 85.58,
+    "cta": 86.64,
+    "ia": 88.62,
+    "seguir": 89.66,
+    "claude_descomplicado": 90.0,
+    "vai": 91.14,
+    "segue": 91.34,
+    "fim_fala": 91.72
+  }
+}

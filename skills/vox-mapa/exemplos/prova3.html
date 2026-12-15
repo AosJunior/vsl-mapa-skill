@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        /* Prova3 (52,47 a 67,29 s) · 2 Macabeus e Santa Mônica: rezar pelos mortos.
+           Técnicas do gancho: carvão + grão feTurbulence tremendo + vinheta; papel #EFEEEB com o mesmo grão em
+           multiply, sombra em drop-shadow e fita; texto entrando nítido (blur de 3 px só nos primeiros 0,15 s).
+           Mesa larga (#p3-pan, 2400 px): à esquerda o marco 1 (2 Mc 12,43-46) com a vela e a página da Bíblia; à
+           direita o marco 2 (Confissões IX, 11) com o livro em traço e a página das Confissões, deitada na mesa.
+           1. A linha do tempo se desenha; marco 1 em «Macabeu».
+           2. A página da Bíblia (Matos Soares, texto da Bíblia do app) sobe e o grifo corre em «É, pois, um santo e
+              salutar pensamento orar pelos mortos» enquanto a voz diz «manda oferecer um sacrifício pelos soldados
+              mortos». Ela recua e pousa na mesa ao lado do marco 1; a vela se acende.
+           3. «céu» e «perdeu» fixos na tela e esmaecem; o meio acende em dourado.
+           4. «Santa Mônica»: dolly lateral para a direita (câmera olha para o lado), parallax em 3 profundidades:
+              fundo (grão e brilho) a 0,25x, mesa a 1x, folha desfocada em primeiro plano a 3x; escala respira 2,5 %
+              e gira 0,6°. Chega no marco 2, com a página das Confissões deitada ao lado.
+           5. A página das Confissões sai da mesa e ocupa a tela; grifo palavra a palavra no pedido de Mônica.
+           Zona do texto: y 250 a 1430, x 72 a 1008. */
+        @font-face { font-family: "Instrument Sans"; font-weight: 400 700; src: url("assets/marca/instrument-sans-latin-v1.woff2") format("woff2"); }
+        @font-face { font-family: "Literata"; font-weight: 200 900; src: url("assets/marca/literata-latin-v2.woff2") format("woff2"); }
+
+        #root { position: absolute; inset: 0; overflow: hidden; color: #f5f5f7; font-family: "Instrument Sans", sans-serif; }
+        #p3-entrada, #p3-saida, #p3-palco, #p3-cam, #p3-pan, #p3-tl, #p3-fundo { position: absolute; inset: 0; }
+        .p3-mesa { position: absolute; inset: 0; background: #1b1c1e; }
+        #p3-cam { transform-origin: 540px 960px; }
+
+        /* meio aceso: faixa dourada suave em volta do traço (camada de fundo do parallax) */
+        .p3-meio { position: absolute; left: -200px; top: 700px; width: 1780px; height: 520px; pointer-events: none;
+          background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(201, 162, 39, 0.26), rgba(201, 162, 39, 0.08) 55%, rgba(201, 162, 39, 0) 100%); }
+
+        /* traço: a caixa tem folga para o brilho (o inset corta só no lado direito) */
+        .p3-linha { position: absolute; left: 0; top: 940px; width: 2400px; height: 40px; }
+        .p3-linha-traco { position: absolute; left: 0; right: 0; top: 18px; height: 4px; border-radius: 2px; background: #c9a227;
+          box-shadow: 0 0 10px rgba(201, 162, 39, 0.6), 0 0 22px rgba(201, 162, 39, 0.3); }
+        .p3-linha-ticks { position: absolute; left: 0; right: 0; top: 13px; height: 14px; opacity: 0.35;
+          background: repeating-linear-gradient(90deg, rgba(201, 162, 39, 0) 0 68px, #c9a227 68px 70px); }
+
+        .p3-no { position: absolute; width: 30px; height: 30px; border-radius: 50%; background: #c9a227;
+          box-shadow: 0 0 0 6px rgba(201, 162, 39, 0.22), 0 0 26px rgba(201, 162, 39, 0.75); }
+        .p3-halo { position: absolute; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #c9a227; }
+        #p3-no1, #p3-halo1 { left: 315px; top: 945px; }
+        #p3-no2, #p3-halo2 { left: 1315px; top: 945px; }
+
+        .p3-rotulos { position: absolute; width: 640px; text-align: center; white-space: nowrap; }
+        #p3-rot1 { left: 10px; top: 1004px; }
+        #p3-rot2 { left: 1010px; top: 1004px; }
+        .p3-ref { display: block; font: 600 34px/40px "Instrument Sans"; letter-spacing: 0.1em; color: #f5f5f7; }
+        .p3-ctx { display: block; margin-top: 10px; font: 500 30px/36px "Instrument Sans"; letter-spacing: 0.14em; color: rgba(255, 255, 255, 0.7); }
+
+        .p3-desenho { position: absolute; overflow: visible; filter: drop-shadow(0 0 8px rgba(201, 162, 39, 0.55)); }
+        .p3-desenho path { fill: none; stroke: #c9a227; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+        #p3-vela { left: 294px; top: 706px; width: 72px; height: 240px; }
+        #p3-livro { left: 1255px; top: 830px; width: 150px; height: 100px; }
+        .p3-chama { fill: #c9a227; }
+        .p3-chama-dentro { fill: #f6e7b0; }
+
+        /* palavras-chave fixas na tela: Literata 600, 140 px */
+        .p3-chave { position: absolute; left: 72px; right: 72px; text-align: center; font: 600 140px/150px "Literata"; letter-spacing: -0.01em; color: #f5f5f7; white-space: nowrap; }
+        #p3-ceu { top: 300px; }
+        #p3-perdeu { top: 1196px; }
+
+        /* páginas: caixa de tela inteira dentro da mesa; a página das Confissões fica 1000 px à direita */
+        .p3-voo { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 540px 730px; }
+        #p3-fc-voo { left: 1000px; }
+        .p3-kb { position: absolute; inset: 0; transform-origin: 540px 730px; }
+        .p3-folha { position: absolute; left: 60px; top: 300px; width: 960px; height: 860px; transform: rotate(-1.2deg);
+          filter: drop-shadow(0 26px 32px rgba(0, 0, 0, 0.6)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); }
+        #p3-fb-folha { transform: rotate(1deg); height: 780px; }
+        #p3-fc-folha { height: 720px; }
+        /* data-layout-ignore no papel: pousada na mesa (34 %) a página é textura; em tela cheia o texto tem 46 px */
+        .p3-papel { position: absolute; inset: 0; border-radius: 6px; background-color: #efeeeb; color: #1b1c1e; }
+        .p3-cab { position: absolute; left: 64px; right: 64px; top: 44px; font: 600 30px/38px "Instrument Sans"; color: #6b6962; white-space: nowrap; }
+        .p3-cab-2 { display: block; font-weight: 500; }
+        .p3-regua { position: absolute; left: 0; right: 0; height: 2px; background: #e4e2dd; }
+        #p3-fb-folha .p3-regua { top: 146px; }
+        #p3-fc-folha .p3-regua { top: 108px; }
+        .p3-cap { position: absolute; left: 64px; right: 64px; top: 150px; text-align: center; font: 600 30px/36px "Instrument Sans"; letter-spacing: 0.22em; color: #6b6962; white-space: nowrap; }
+        .p3-texto { position: absolute; left: 64px; right: 64px; font: 500 46px/66px "Literata"; letter-spacing: -0.004em; color: #1b1c1e; hyphens: none; }
+        #p3-fb-texto { top: 196px; }
+        #p3-fc-texto { top: 232px; }
+        .p3-v { display: block; }
+        .p3-v + .p3-v { margin-top: 26px; }
+        .p3-num { font: 600 30px/1 "Instrument Sans"; color: #8a6d12; margin-right: 10px; position: relative; top: -12px; }
+        .p3-corte { color: #8b8880; }
+        .p3-segue { display: block; margin-top: 26px; color: #8b8880; }
+        .p3-g { position: relative; }
+        .p3-gt { position: relative; }
+        .p3-marca { position: absolute; left: 0; right: -2px; top: 0.1em; bottom: 0.02em; background: #dac47f; /* #c9a227 a 55 % sobre o papel, opaco: sem emenda entre palavras */ transform-origin: 0 50%; }
+        .p3-fita { position: absolute; width: 150px; height: 42px; background: rgba(226, 219, 200, 0.72); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+        .p3-fita-a { left: 22px; top: 280px; transform: rotate(-30deg); }
+        .p3-fita-b { left: 900px; top: 262px; transform: rotate(26deg); }
+
+        /* primeiro plano do dolly: borda de uma folha, fora de foco, passando rente ao alto da tela */
+        .p3-fg { position: absolute; left: 0; top: -330px; width: 980px; height: 560px; border-radius: 8px; background-color: #e6e3dc;
+          transform-origin: 50% 50%; filter: blur(26px); opacity: 0.42; pointer-events: none; }
+
+        .p3-grao { position: absolute; left: -40px; top: -40px; width: 3200px; height: 3200px; opacity: 0.13; mix-blend-mode: overlay; pointer-events: none;
+          background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -0.2'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>"); }
+        .p3-vinheta { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 85% 70% at 50% 46%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.55) 100%); }
+      </style>
+
+      <div id="root" data-composition-id="prova3" data-width="1080" data-height="1920">
+        <div id="p3-entrada">
+          <div class="p3-mesa"></div>
+          <div id="p3-saida">
+            <div id="p3-meio" class="p3-meio" data-layout-allow-overflow></div>
+            <div id="p3-palco" data-layout-allow-overlap data-layout-allow-occlusion>
+              <div id="p3-cam" data-layout-allow-overflow>
+                <div id="p3-pan" data-layout-allow-overflow>
+                  <div id="p3-tl" data-layout-allow-overflow>
+                    <div id="p3-linha" class="p3-linha" data-layout-allow-overflow><div class="p3-linha-ticks"></div><div class="p3-linha-traco"></div></div>
+
+                    <svg id="p3-vela" class="p3-desenho" viewBox="0 0 60 200" data-layout-allow-overflow>
+                      <path class="p3-traco" pathLength="1" d="M18 72 H42 V180 H18 Z" />
+                      <path class="p3-traco" pathLength="1" d="M42 84 C 45 94, 40 100, 42 110" />
+                      <path class="p3-traco" pathLength="1" d="M4 182 H56 M10 192 H50" />
+                      <path class="p3-traco" pathLength="1" d="M30 72 V58" />
+                      <g id="p3-chama"><path class="p3-chama" d="M30 10 C 39 26, 44 38, 37 50 C 34 55, 26 55, 23 50 C 16 38, 21 26, 30 10 Z" /><path class="p3-chama-dentro" d="M30 30 C 34 38, 35 44, 32 48 C 31 50, 29 50, 28 48 C 25 44, 26 38, 30 30 Z" /></g>
+                    </svg>
+                    <div id="p3-halo1" class="p3-halo"></div>
+                    <div id="p3-no1" class="p3-no"></div>
+                    <div id="p3-rot1" class="p3-rotulos"><span id="p3-ref1" class="p3-ref">2 MACABEUS 12,43-46</span><span id="p3-ctx1" class="p3-ctx">ANTIGO TESTAMENTO</span></div>
+
+                    <svg id="p3-livro" class="p3-desenho" viewBox="0 0 120 80" data-layout-allow-overflow>
+                      <path class="p3-traco" pathLength="1" d="M60 16 C 46 6, 22 6, 6 12 V 72 C 22 66, 46 66, 60 76" />
+                      <path class="p3-traco" pathLength="1" d="M60 16 C 74 6, 98 6, 114 12 V 72 C 98 66, 74 66, 60 76" />
+                      <path class="p3-traco" pathLength="1" d="M60 16 V 76" />
+                      <path class="p3-traco" pathLength="1" d="M16 26 C 28 22, 40 22, 50 27 M16 40 C 28 36, 40 36, 50 41 M70 27 C 80 22, 92 22, 104 26 M70 41 C 80 36, 92 36, 104 40" />
+                    </svg>
+                    <div id="p3-halo2" class="p3-halo"></div>
+                    <div id="p3-no2" class="p3-no"></div>
+                    <div id="p3-rot2" class="p3-rotulos"><span id="p3-ref2" class="p3-ref">CONFISSÕES IX, 11</span><span id="p3-ctx2" class="p3-ctx">SÉC. IV · ÓSTIA</span></div>
+                  </div>
+
+                  <!-- página da Bíblia: Matos Soares, o mesmo texto da Bíblia do app (public/biblia-texto/matos-soares/2-macabeus.json), pedido do Ademilson em 01/11 -->
+                  <div id="p3-fb-voo" class="p3-voo" data-layout-allow-overflow>
+                    <div id="p3-fb-kb" class="p3-kb" data-layout-allow-overflow>
+                      <div id="p3-fb-folha" class="p3-folha">
+                        <div class="p3-papel" data-layout-ignore>
+                          <div class="p3-cab">Bíblia · 2 Macabeus 12,43-46<span class="p3-cab-2">trad. Pe. Matos Soares</span></div>
+                          <div class="p3-regua"></div>
+                          <div id="p3-fb-texto" class="p3-texto"><span class="p3-v"><span class="p3-num">43</span>E, tendo feito uma coleta, mandou doze mil dracmas de prata a Jerusalém, para serem oferecidos em sacrifício pelos pecados dos mortos <span class="p3-corte">[...]</span></span><span id="p3-fb-grifo" class="p3-v"><span class="p3-num">46</span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">É, </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">pois, </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">um </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">santo </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">e </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">salutar </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">pensamento </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">orar </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">pelos </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">mortos,</span></span> para que sejam livres dos seus pecados.</span></div>
+                        </div>
+                      </div>
+                      <div class="p3-fita p3-fita-a"></div>
+                      <div class="p3-fita p3-fita-b"></div>
+                    </div>
+                  </div>
+
+                  <!-- página do leitor da Biblioteca do app (fatos §7) -->
+                  <div id="p3-fc-voo" class="p3-voo" data-layout-allow-overflow>
+                    <div id="p3-fc-kb" class="p3-kb" data-layout-allow-overflow>
+                      <div id="p3-fc-folha" class="p3-folha">
+                        <div class="p3-papel" data-layout-ignore>
+                          <div class="p3-cab">Biblioteca · Santo Agostinho · Confissões · Livro IX</div>
+                          <div class="p3-regua"></div>
+                          <div class="p3-cap">CAPÍTULO XI</div>
+                          <div id="p3-fc-texto" class="p3-texto">Enterrai meu corpo, onde vos não cause incômodo: e o que unicamente vos peço é, <span id="p3-fc-grifo"><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">que </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">vos </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">lembreis </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">de </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">mim, </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">quando </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">chegardes </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">ao </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">altar </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">do </span></span><span class="p3-g"><span class="p3-marca"></span><span class="p3-gt">Senhor.</span></span></span><span class="p3-segue">Tendo dito isto com as palavras que pôde, se calou.</span></div>
+                        </div>
+                      </div>
+                      <div class="p3-fita p3-fita-a"></div>
+                      <div class="p3-fita p3-fita-b"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="p3-ceu" class="p3-chave">céu</div>
+            <div id="p3-perdeu" class="p3-chave">perdeu</div>
+
+            <div id="p3-fg" class="p3-fg" data-layout-allow-overflow data-layout-ignore></div>
+          </div>
+          <div id="p3-fundo" data-layout-allow-overflow><div id="p3-grao" class="p3-grao" data-layout-allow-overflow></div></div>
+          <div class="p3-vinheta"></div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const R = document.querySelector("#root[data-composition-id='prova3']") || document;
+          const $ = (s) => R.querySelector(s);
+          const $$ = (s) => Array.from(R.querySelectorAll(s));
+          const INICIO = 52.47; // início da cena no tempo do código (o do briefings/palavras-voz.json)
+          const T0 = VOZ.w(INICIO);
+          const a = (t) => +(VOZ.w(t) - T0).toFixed(3);
+
+          // Fala (início de cada palavra, tempo do código):
+          // No@52.56 Antigo@52.64 Testamento,@52.92 Judas@53.68 Macabeu@53.96 manda@54.38 oferecer@54.54 um@54.94
+          // sacrifício@55.04 pelos@55.60 soldados@55.82 mortos.@56.26 | Ninguém@56.98 reza@57.42 por@57.70 quem@57.84
+          // está@57.94 no@58.12 céu,@58.30 nem@58.74 por@58.94 quem@59.08 se@59.24 perdeu.@59.34 | E@60.02 Santa@60.16
+          // Mônica,@60.40 à@60.94 beira@61.04 da@61.26 morte,@61.40 pede@61.94 só@62.28 uma@62.44 coisa@62.62 aos@62.84
+          // filhos:@63.02 | que@63.68 vos@63.80 lembreis@63.96 de@64.38 mim,@64.52 quando@64.82 chegardes@65.02 ao@65.54
+          // altar@65.64 do@66.00 Senhor.@66.12 | desarme entra por cima em 66.89 (Isso@66.98)
+
+          function semente(s) { return function () { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+          // papel com o mesmo grão da mesa
+          const graoImg = getComputedStyle($("#p3-grao")).backgroundImage;
+          $$(".p3-papel, .p3-fg").forEach((p) => { p.style.backgroundImage = graoImg; p.style.backgroundBlendMode = "multiply"; });
+
+          // marcador com borda irregular: um por palavra grifada, antes do texto no DOM (pinta atrás dele); bordas serrilhadas com semente
+          const rnd = semente(387);
+          $$(".p3-g").forEach((g) => {
+            const m = g.querySelector(".p3-marca");
+            const pts = [];
+            for (let x = 0; x <= 100; x += 12.5) pts.push(`${x}% ${(x % 100 ? rnd() * 9 : 4).toFixed(1)}%`);
+            for (let x = 100; x >= 0; x -= 12.5) pts.push(`${x}% ${(100 - (x % 100 ? rnd() * 9 : 4)).toFixed(1)}%`);
+            m.style.clipPath = m.style.webkitClipPath = `polygon(${pts.join(", ")})`;
+          });
+
+          // texto entrando: sobe e aparece em expo.out; blur de 3 px só nos primeiros 0,15 s
+          function entra(el, t, dy) {
+            tl.fromTo(el, { autoAlpha: 0, y: dy }, { autoAlpha: 1, y: 0, duration: 0.42, ease: "expo.out" }, t);
+            tl.fromTo(el, { filter: "blur(3px)" }, { filter: "blur(0px)", duration: 0.15, ease: "power2.out" }, t);
+          }
+          // traços de um desenho em linha
+          function desenha(sel, t, passo, dur) {
+            $$(sel).forEach((p, i) => {
+              const ti = t + i * passo;
+              tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: 0.05, ease: "none" }, ti);
+              tl.fromTo(p, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: dur, ease: "power2.inOut" }, ti);
+            });
+          }
+          // página pousada na mesa: 34 % do tamanho, ao lado do marco, girada
+          const POUSO = { x: 160, y: -40, scale: 0.34 };
+
+          // ---------- quadro 0: a mesa entra por cima do loop (mesmo carvão); grão tremendo a ~12 qps ----------
+          tl.fromTo("#p3-entrada", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.24, ease: "power2.out" }, 0);
+          tl.fromTo("#p3-grao", { x: 0, y: 0 }, { x: -1584, y: -1188, duration: 4.12, ease: "steps(48)", repeat: 3 }, 0);
+          tl.fromTo("#p3-meio", { autoAlpha: 0 }, { autoAlpha: 0.35, duration: 1.2, ease: "power2.inOut" }, a(52.56));
+
+          // ---------- 1. «No Antigo Testamento, Judas Macabeu» ----------
+          tl.addLabel("linha", a(52.56));
+          tl.fromTo("#p3-linha", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 55% 0% 0%)", duration: 1.1, ease: "power2.out" }, a(52.56));
+          const M1 = a(53.96); // «Macabeu»: o marco 1 acende e o rótulo monta
+          tl.fromTo("#p3-no1", { autoAlpha: 0, scale: 0 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "expo.out" }, M1);
+          tl.fromTo("#p3-halo1", { autoAlpha: 0.9, scale: 0.8 }, { autoAlpha: 0, scale: 3.4, duration: 0.8, ease: "power2.out" }, M1);
+          entra("#p3-ref1", M1 + 0.04, 22);
+          entra("#p3-ctx1", M1 + 0.12, 22);
+
+          // ---------- 2. «manda oferecer um sacrifício pelos soldados mortos»: a página da Bíblia sobe ----------
+          tl.addLabel("biblia", a(54.2));
+          const B = a(54.2);
+          tl.fromTo("#p3-fb-voo", { autoAlpha: 0, y: 1700, rotation: 7 }, { autoAlpha: 1, y: 0, rotation: 0, duration: 0.85, ease: "expo.out" }, B);
+          tl.to("#p3-meio", { autoAlpha: 0.2, duration: 0.6, ease: "power2.inOut" }, B);
+          tl.to("#p3-rot1", { opacity: 0, duration: 0.2, ease: "power2.in" }, B);
+          tl.to("#p3-linha", { opacity: 0, duration: 0.25, ease: "power2.in" }, B); // a linha não corta a página // a página cobre o rótulo: ele sai antes e volta no recuo
+          const RB = a(57.7); // recuo da página
+          tl.fromTo("#p3-fb-kb", { scale: 1 }, { scale: 1.02, duration: +(RB - (B + 0.85)).toFixed(3), ease: "none" }, B + 0.85);
+          // grifo em «É, pois, um santo e salutar pensamento orar pelos mortos,» de «oferecer» (54,54) até depois de «mortos» (56,26),
+          // cada palavra pelo tamanho dela
+          const marcasB = $$("#p3-fb-grifo .p3-marca");
+          const pesos = $$("#p3-fb-grifo .p3-gt").map((s) => s.textContent.trim().length + 1);
+          const G0 = a(54.54), G1 = a(56.42), soma = pesos.reduce((x, y) => x + y, 0);
+          tl.addLabel("grifo-biblia", G0);
+          let acc = 0;
+          marcasB.forEach((m, i) => {
+            const t = G0 + (G1 - G0) * (acc / soma);
+            acc += pesos[i];
+            const d = (G1 - G0) * (pesos[i] / soma);
+            tl.fromTo(m, { scaleX: 0 }, { scaleX: 1, duration: +d.toFixed(3), ease: i < marcasB.length - 1 ? "none" : "power2.out" }, +t.toFixed(3));
+          });
+
+          // ---------- 3. «Ninguém reza por quem está no céu, nem por quem se perdeu» ----------
+          // a página recua e pousa na mesa ao lado do marco 1; a vela se desenha e acende
+          tl.addLabel("recuo", RB);
+          tl.to("#p3-fb-voo", { x: POUSO.x, y: POUSO.y, scale: POUSO.scale, rotation: -3, duration: 0.6, ease: "power2.inOut" }, RB);
+          tl.to("#p3-rot1", { opacity: 1, duration: 0.35, ease: "power2.out" }, RB + 0.3);
+          tl.to("#p3-linha", { opacity: 1, duration: 0.35, ease: "power2.out" }, RB + 0.2);
+          desenha("#p3-vela .p3-traco", RB + 0.1, 0.08, 0.4);
+          tl.fromTo("#p3-chama", { autoAlpha: 0, scale: 0.2, transformOrigin: "50% 100%" }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: "expo.out" }, RB + 0.4);
+          tl.to("#p3-chama", { scaleY: 1.07, scaleX: 0.96, duration: 0.17, ease: "sine.inOut", yoyo: true, repeat: 17 }, RB + 0.85);
+          tl.addLabel("ceu", a(58.30));
+          tl.fromTo("#p3-ceu", { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "expo.out" }, a(58.30));
+          tl.fromTo("#p3-ceu", { filter: "blur(3px)" }, { filter: "blur(0px)", duration: 0.15, ease: "power2.out" }, a(58.30));
+          tl.fromTo("#p3-perdeu", { autoAlpha: 0, y: -26 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "expo.out" }, a(59.34));
+          tl.fromTo("#p3-perdeu", { filter: "blur(3px)" }, { filter: "blur(0px)", duration: 0.15, ease: "power2.out" }, a(59.34));
+          // os dois extremos esmaecem; o meio, onde está o traço, acende
+          const E = a(59.86);
+          tl.to(["#p3-ceu", "#p3-perdeu"], { opacity: 0.16, duration: 0.3, ease: "power2.inOut" }, E);
+          tl.to("#p3-meio", { autoAlpha: 1, duration: 0.3, ease: "power2.inOut" }, E);
+
+          // ---------- 4. «Santa Mônica»: dolly lateral para a direita, parallax em 3 profundidades ----------
+          tl.addLabel("dolly", a(60.16));
+          const P = a(60.16), PD = 1.1;
+          tl.to(["#p3-ceu", "#p3-perdeu"], { x: -180, opacity: 0, duration: 0.32, ease: "power3.in" }, P);
+          tl.to("#p3-pan", { x: -1000, duration: PD, ease: "power2.inOut" }, P);                       // mesa: 1x
+          tl.to("#p3-fundo", { x: -250, duration: PD, ease: "power2.inOut" }, P);                      // fundo: 0,25x
+          tl.to("#p3-meio", { x: -300, autoAlpha: 0.5, duration: PD, ease: "power2.inOut" }, P);
+          tl.fromTo("#p3-fg", { x: 1300, rotation: -7 }, { x: -2300, rotation: -4, duration: PD, ease: "power2.inOut" }, P); // primeiro plano: ~3x
+          tl.to("#p3-cam", { scale: 0.975, rotation: -0.6, duration: PD / 2, ease: "sine.inOut" }, P);  // a câmera respira no meio do caminho
+          tl.to("#p3-cam", { scale: 1, rotation: 0, duration: PD / 2, ease: "sine.inOut" }, P + PD / 2);
+          tl.to("#p3-linha", { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3, ease: "power2.inOut" }, P);
+          const M2 = a(60.66); // marco 2 acende ainda no fim do dolly, para o rótulo ter tempo de leitura
+          tl.fromTo("#p3-no2", { autoAlpha: 0, scale: 0 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "expo.out" }, M2);
+          tl.fromTo("#p3-halo2", { autoAlpha: 0.9, scale: 0.8 }, { autoAlpha: 0, scale: 3.4, duration: 0.8, ease: "power2.out" }, M2);
+          entra("#p3-ref2", M2 + 0.06, 22);
+          entra("#p3-ctx2", M2 + 0.14, 22);
+          desenha("#p3-livro .p3-traco", M2 + 0.1, 0.1, 0.45);
+
+          // ---------- 5. «pede só uma coisa aos filhos»: a página das Confissões sai da mesa e ocupa a tela ----------
+          tl.addLabel("pagina", a(61.94));
+          const F = a(61.94);
+          tl.to("#p3-rot2", { opacity: 0, duration: 0.25, ease: "power2.in" }, F + 0.1);
+          tl.to(["#p3-tl", "#p3-fb-voo"], { y: "-=140", opacity: 0, filter: "blur(4px)", duration: 0.7, ease: "power2.inOut" }, F + 0.1);
+          tl.to("#p3-meio", { autoAlpha: 0.45, duration: 0.8, ease: "power2.inOut" }, F);
+          tl.fromTo("#p3-fc-voo", { x: POUSO.x, y: POUSO.y, scale: POUSO.scale, rotation: 3 }, { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.9, ease: "expo.out" }, F);
+          tl.fromTo("#p3-fc-kb", { scale: 1 }, { scale: 1.025, duration: +(a(66.89) - (F + 0.9)).toFixed(3), ease: "none" }, F + 0.9);
+
+          // grifo palavra a palavra: do início de cada palavra ao início da seguinte
+          const inicios = [63.68, 63.80, 63.96, 64.38, 64.52, 64.82, 65.02, 65.54, 65.64, 66.00, 66.12];
+          tl.addLabel("grifo", a(63.68));
+          $$("#p3-fc-grifo .p3-marca").forEach((m, i) => {
+            const t = a(inicios[i]);
+            const d = i < inicios.length - 1 ? a(inicios[i + 1]) - t : 0.42;
+            tl.fromTo(m, { scaleX: 0 }, { scaleX: 1, duration: +d.toFixed(3), ease: i < inicios.length - 1 ? "none" : "power2.out" }, t);
+          });
+
+          // ---------- saída (66,89 a 67,25): a página vira para cima; o desarme entra por cima ----------
+          tl.to("#p3-saida", { y: -340, rotation: -3, autoAlpha: 0, duration: 0.36, ease: "power3.in" }, a(66.89));
+
+          window.__timelines["prova3"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,333 @@
+{
+  "fonte": "Quadros da filmagem (tela do Mac, 24/10/2026 19:46) + código dos mods em ~/.claude/mods/arvore/hooks/painel.tsx e ~/.claude/plugins/cache/claude-kit/kit-trilha/0.4.0/hooks/trilha.ts + perfil via ScrapeCreators. Tudo aqui é real; não invente nada além disto.",
+  "arvore": {
+    "titulo_janela": "Árvore de delegação",
+    "orquestrador": {
+      "tokens": "258k",
+      "janela": "1.0M",
+      "pct": 26,
+      "pico": "pico 63% · ⟲ 1",
+      "estado": "atenção · passou de 250k, feche a atividade e prepare o bastão",
+      "cor_estado": "ambar"
+    },
+    "kpis": [
+      {
+        "valor": "31",
+        "rotulo": "agentes",
+        "cor": "#a78bfa"
+      },
+      {
+        "valor": "3",
+        "rotulo": "rodando",
+        "cor": "#f59e0b"
+      },
+      {
+        "valor": "3.7M",
+        "rotulo": "Σ janelas",
+        "cor": "#38bdf8"
+      },
+      {
+        "valor": "437k",
+        "rotulo": "Σ gerados",
+        "cor": "#34d399"
+      },
+      {
+        "valor": "0",
+        "rotulo": "passaram de 250k",
+        "cor": "#4b5563"
+      }
+    ],
+    "faixas": [
+      {
+        "nome": "genialidade",
+        "ate": "até 250k",
+        "cor": "#4ade80"
+      },
+      {
+        "nome": "atenção",
+        "ate": "até 300k",
+        "cor": "#f59e0b"
+      },
+      {
+        "nome": "alerta",
+        "ate": "até 400k",
+        "cor": "#fb923c"
+      },
+      {
+        "nome": "crítico",
+        "ate": "400k+",
+        "cor": "#ef4444"
+      }
+    ],
+    "rodape": "faísca = janela a cada passo · ▲ passou de 250k · ↑ gerados · ⇢ background",
+    "nota_cores_ctx": "o número de contexto de cada linha tem a cor da faixa: <250k verde, 250–300k âmbar, 300–400k laranja, 400k+ vermelho, com ▲ quando passou de 250k",
+    "status": {
+      "ok": "● verde #4ade80",
+      "rodando": "◐ ◓ ◑ ◒ âmbar #f59e0b (gira)",
+      "erro": "✕ vermelho"
+    },
+    "delegacao_topo": [
+      {
+        "tipo": "Explore",
+        "desc": "Map Recordly c…",
+        "ctx": "152k",
+        "saida": "↑15.6k",
+        "tempo": "3m34",
+        "status": "ok"
+      },
+      {
+        "tipo": "",
+        "desc": "Resolve Whisper gaps by list…",
+        "ctx": "112k",
+        "saida": "↑16.2k",
+        "tempo": "8m57",
+        "status": "ok"
+      },
+      {
+        "tipo": "Explore",
+        "desc": "Map brand and …",
+        "ctx": "126k",
+        "saida": "↑6.3k",
+        "tempo": "1m18",
+        "status": "ok"
+      },
+      {
+        "tipo": "",
+        "desc": "Build batch class-editing pipe…",
+        "ctx": "130k",
+        "saida": "↑25.3k",
+        "tempo": "4m44",
+        "status": "ok"
+      },
+      {
+        "tipo": "",
+        "desc": "Capture Wispr Flow logo and …",
+        "ctx": "97.4k",
+        "saida": "↑4.1k",
+        "tempo": "1m14",
+        "status": "ok"
+      },
+      {
+        "tipo": "Explore",
+        "desc": "Study /inseri…",
+        "ctx": "101k",
+        "saida": "↑5.2k",
+        "tempo": "39s",
+        "status": "ok"
+      },
+      {
+        "tipo": "Explore",
+        "desc": "Check Recordly…",
+        "ctx": "170k",
+        "saida": "↑45.2k",
+        "tempo": "13m04",
+        "status": "ok"
+      },
+      {
+        "tipo": "implementador",
+        "desc": "Add ani…",
+        "ctx": "133k",
+        "saida": "↑11.0k",
+        "tempo": "2m31",
+        "status": "ok"
+      }
+    ],
+    "workflow_720k": {
+      "linha": {
+        "tipo": "workflow",
+        "desc": "wf_e2649529-3…",
+        "ctx": "▲729k",
+        "ctx_fala": "720k (ele diz 720 mil; o painel é ao vivo e sobe para 729k)",
+        "saida": "↑90.8k",
+        "tempo": "16m21",
+        "status": "rodando",
+        "cor_ctx": "vermelho #ef4444"
+      },
+      "filhos_em_ordem": [
+        {
+          "tipo": "implementador",
+          "desc": "imple…",
+          "ctx": "134k",
+          "saida": "↑20.6k",
+          "tempo": "3m42",
+          "status": "ok"
+        },
+        {
+          "tipo": "revisor",
+          "desc": "revisor 6",
+          "ctx": "111k",
+          "saida": "↑7.2k",
+          "tempo": "1m22",
+          "status": "ok"
+        },
+        {
+          "tipo": "critico",
+          "desc": "crítico 6",
+          "ctx": "173k",
+          "saida": "↑49.3k",
+          "tempo": "10m08",
+          "status": "ok"
+        },
+        {
+          "tipo": "implementador",
+          "desc": "ajuste…",
+          "ctx": "105k",
+          "saida": "↑9.4k",
+          "tempo": "1m45",
+          "status": "ok"
+        },
+        {
+          "tipo": "revisor",
+          "desc": "revisor 2 6",
+          "ctx": "109k",
+          "saida": "↑3.1k",
+          "tempo": "40s",
+          "status": "rodando"
+        },
+        {
+          "tipo": "critico",
+          "desc": "crítico 2 6",
+          "ctx": "98.7k",
+          "saida": "↑1.2k",
+          "tempo": "40s",
+          "status": "rodando"
+        }
+      ],
+      "nota": "os rótulos dos chips são o tipo do agente como aparece no painel: implementador, revisor, critico (sem acento no chip), portao, workflow, Explore; a descrição ao lado tem acento (crítico 6). Linhas da árvore: ├─ e ╰─ em #4b5563."
+    },
+    "outros_workflows": [
+      {
+        "tipo": "workflow",
+        "desc": "wf_ecf99567-17f",
+        "ctx": "▲388k",
+        "saida": "↑38.6k",
+        "tempo": "16m21",
+        "status": "ok",
+        "filhos": [
+          [
+            "implementador",
+            "imple…",
+            "98.0k"
+          ],
+          [
+            "portao",
+            "arquivos 2",
+            "86.8k"
+          ],
+          [
+            "revisor",
+            "revisor 2",
+            "99.9k"
+          ],
+          [
+            "portao",
+            "portão 2",
+            "104k"
+          ]
+        ]
+      },
+      {
+        "tipo": "workflow",
+        "desc": "wf_3cbc3d77-fbc",
+        "ctx": "▲480k",
+        "saida": "↑72.1k",
+        "tempo": "11m40",
+        "status": "rodando",
+        "filhos": [
+          [
+            "implementador",
+            "imple…",
+            "197k"
+          ],
+          [
+            "revisor",
+            "revisor 4",
+            "129k"
+          ],
+          [
+            "critico",
+            "crítico 4",
+            "155k"
+          ]
+        ]
+      }
+    ],
+    "cores_tipo": {
+      "Explore": "#38bdf8",
+      "workflow": "#fbbf24",
+      "implementador": "#e879f9",
+      "revisor": "#facc15",
+      "critico": "#f87171",
+      "portao": "#60a5fa",
+      "sem rótulo (general-purpose)": "#a78bfa"
+    }
+  },
+  "kit_trilha": {
+    "o_que_e": "faixa acima do campo de digitar do Claude Code (mod kit-trilha): mostra a trilha ativa, as etapas e o próximo comando; o botão 'mais' abre a lista numerada; 'código ⇄' troca de trilha",
+    "trilhas": [
+      "código",
+      "edição",
+      "higgsfield",
+      "site"
+    ],
+    "faixa_codigo": {
+      "seletor": "código ⇄",
+      "etapas": [
+        "/kickoff",
+        "/feature",
+        "/revisao",
+        "/merge"
+      ],
+      "proximo": "próximo: /revisao [#PR|branch|caminho]",
+      "cores": "etapa feita: verde com ✓; etapa atual: laranja; seguintes: brancas; o comando do 'próximo' em azul"
+    },
+    "lista_codigo": [
+      "1. /kickoff <ideia> — decide antes de construir: mapeia o código, pergunta, fecha termos → KICKOFF.md",
+      "2. /feature <KICKOFF.md> — spec, tickets e implementador → revisor → crítico por ticket, em worktrees",
+      "3. /revisao [#PR|branch|caminho] — lentes em paralelo (padrões, spec, termos, thermo, arquitetura, segurança); relata",
+      "4. /merge [#PR|branch] — 2 rodadas corrigindo → APROVADO PARA MERGE → PR, CI verde, merge com o seu ok"
+    ],
+    "botoes": [
+      "menos",
+      "×"
+    ]
+  },
+  "claude_app": {
+    "o_que_e": "app Claude para Mac, aba Code, tema escuro (fundo #262624, superfícies #30302e, texto #faf9f5)",
+    "campo": {
+      "placeholder": "Digite / para comandos",
+      "mais": "+",
+      "rodape_esquerda": "Automático"
+    },
+    "conversa_real": {
+      "mensagem_dele": "lembrando que cada subagent pode ser um orquestrador que quebra em mais subagents operadores, ok? siga o ciclo todo revisão e merge",
+      "resposta": [
+        "Combinado. Vou seguir o ciclo completo: terminar as tarefas, depois /revisao na branch inteira e /merge com duas rodadas de revisores novos e os testes do GitHub passando, e só então a main.",
+        "Agora estou esperando as tarefas #3, #4 e #6 terminarem.",
+        "O ciclo terminou para a tarefa #3 (atalhos J/K/L). Ela foi aprovada depois de duas rodadas de ajuste, já está integrada e a issue #3 está fechada."
+      ]
+    }
+  },
+  "prompt_falado": "Cara, eu preciso que você crie um mod para que eu tenha um orquestrador, e esse orquestrador rastreia os subagents que eu uso e quantos tokens eles estão usando.",
+  "perfil_claudedescomplicado": {
+    "usuario": "claudedescomplicado",
+    "verificado": true,
+    "nome": "Ademilson Júnior | Claude Descomplicado",
+    "bio": [
+      "Simplifico IA para quem não é programador",
+      "Construo sistemas que se encaixam na realidade do seu negócio"
+    ],
+    "posts": 27,
+    "seguidores": 662,
+    "seguindo": 42,
+    "categoria": "Empreendedor",
+    "foto": "/brutos/imagens/claudedescomplicado-perfil.jpg",
+    "link": "claudedescomplicado.com.br/pagina-links"
+  },
+  "imagens": {
+    "icone_claude": "/brutos/imagens/icone-claude.png (1024², quadrado cheio laranja com a faísca: precisa da máscara de canto do iOS, raio ≈ 22,4% do lado)",
+    "icone_chatgpt": "/brutos/imagens/icone-chatgpt.png (1024², fundo branco com o nó preto: máscara do iOS)",
+    "icone_instagram": "/brutos/imagens/icone-instagram.png (1024²)",
+    "foto_perfil": "/brutos/imagens/claudedescomplicado-perfil.jpg (1080²)"
+  }
+}

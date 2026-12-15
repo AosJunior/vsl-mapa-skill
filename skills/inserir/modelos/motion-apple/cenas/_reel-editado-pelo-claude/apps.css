@@ -1,0 +1,98 @@
+/* Cena "apps": dock de Liquid Glass com os quatro editores profissionais, que são removidos;
+   o dock se recolhe num ícone e vira o Claude. */
+
+#cena-apps { contain: layout style; }
+
+/* Liquid Glass claro e discreto: desfoque do que está atrás, um véu branco leve e a borda especular.
+   A opacidade é aplicada no próprio vidro (nenhum ancestral tem opacity/filter/mask). */
+.apps-vidro {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  visibility: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.14) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.35) brightness(1.08);
+  backdrop-filter: blur(16px) saturate(1.35) brightness(1.08);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.2), 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+.apps-vidro::before {
+  /* borda especular: luz entrando pelo alto à esquerda e saindo embaixo à direita */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.2) 24%, rgba(255, 255, 255, 0.06) 52%, rgba(255, 255, 255, 0.14) 78%, rgba(255, 255, 255, 0.42) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.apps-icone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  visibility: hidden;
+}
+.apps-mascara { position: absolute; inset: 0; overflow: hidden; }
+.apps-mascara img,
+.apps-icone > img { position: absolute; display: block; }
+
+.apps-rotulo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  font-family: var(--sf-text);
+  font-weight: 400;
+  font-size: 32px; /* 12 pt no iPhone, o rótulo da Home */
+  line-height: 38px;
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.apps-claude {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  visibility: hidden;
+  filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.32)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.14));
+}
+.apps-claude-toque { position: absolute; inset: 0; background: #000; opacity: 0; }
+.apps-claude-nome {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  font-family: var(--sf-display);
+  font-weight: 500;
+  font-size: 46px; /* rótulo de ícone, menor que a legenda (60 px) para não ler como outra linha dela */
+  line-height: 54px;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.94);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.apps-medidor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  white-space: nowrap;
+  font-family: var(--sf-text);
+  font-weight: 400;
+  font-size: 32px;
+}
+
+/* sonda de linha de base do nome do Claude (mede onde a base cai dentro da linha) */
+.apps-sonda {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+}

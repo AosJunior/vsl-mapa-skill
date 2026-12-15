@@ -1,0 +1,355 @@
+/* Cena "arvore" (34,95–63,36 s, z 20): o painel do mod "arvore" ("Árvore de delegação") redesenhado.
+   Tudo escopado em #cena-arvore com prefixo av- (as outras cenas não esbarram).
+
+   Dois espaços de coordenadas:
+   - tela (px de 1080×1920): a janela (.av-janela) é a zona do palco {80, 236, 920, 536}, raio 36,
+     com a borda de 1 px e a sombra de janela ativa das outras cenas do app escuro;
+   - painel (.av-cam, 960 px de largura): o painel inteiro em tamanho de leitura. A câmera virtual
+     (translate + scale com mola, no js) leva o painel para a janela: 0,95 a 1 nos planos abertos e 1,13 nos
+     de leitura da delegação.
+   Fonte do painel: SF Pro Text (o app desenha em fonte proporcional), algarismos tabulares nos números.
+   Cores: --cc-* (app escuro) e --av-* (as do código-fonte do mod, ~/.claude/mods/arvore/hooks/painel.tsx).
+   Posições e tamanhos que dependem do tempo vêm de arvore.js; aqui fica só o que é fixo. */
+
+#cena-arvore { contain: layout style; }
+
+/* ---------------------------------------------------------------- janela (tela) */
+#cena-arvore .av-janela {
+  position: absolute;
+  left: 80px;
+  top: 236px;
+  width: 920px;
+  height: 536px;
+  border-radius: 36px;
+  overflow: hidden;
+  background: var(--cc-fundo);
+  /* origem no alto: ao materializar e ao sair a borda de baixo nunca desce para a faixa da legenda */
+  transform-origin: 50% 0%;
+  /* começa sem pintar, mas com layout (o js mede o painel); fora da cena o js põe display:none */
+  visibility: hidden;
+  box-shadow:
+    0 34px 90px rgba(0, 0, 0, 0.42),
+    0 12px 30px rgba(0, 0, 0, 0.18);
+}
+#cena-arvore .av-borda {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+/* vista: recorta o painel; a borda de rolagem (esmaecido curto) vem do js: em cima e embaixo sempre, dos lados
+   só quando a câmera corta uma coluna */
+#cena-arvore .av-vista {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- painel (espaço do painel) */
+#cena-arvore .av-cam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 960px;
+  height: 2440px;
+  transform-origin: 0 0;
+  font-family: var(--sf-text);
+  color: var(--cc-tinta);
+  font-kerning: normal;
+}
+#cena-arvore .av-cam > * { position: absolute; }
+#cena-arvore .av-dim { color: var(--cc-tinta-2); }
+#cena-arvore .tabular { font-variant-numeric: tabular-nums; }
+
+/* barra do painel: título à esquerda, expandir e fechar à direita, fio embaixo */
+#cena-arvore .av-cabeca {
+  left: 0;
+  top: 0;
+  width: 960px;
+  height: 84px;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.08);
+}
+#cena-arvore .av-titulo {
+  position: absolute;
+  left: 32px;
+  top: 0;
+  font: 600 42px/84px var(--sf-text);
+  letter-spacing: -0.014em;
+  white-space: nowrap;
+}
+#cena-arvore .av-ico {
+  position: absolute;
+  top: 26px;
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: var(--cc-tinta-2);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#cena-arvore .av-ico--expandir { left: 838px; }
+#cena-arvore .av-ico--fechar { left: 900px; }
+
+/* caixas com borda arredondada (o "round" do painel), sem fundo */
+#cena-arvore .av-caixa {
+  left: 8px;
+  width: 944px;
+  border: 3px solid var(--av-guia);
+  border-radius: 26px;
+}
+#cena-arvore .av-caixa > * { position: absolute; }
+
+/* ---------------------------------------------------------------- Orquestrador */
+#cena-arvore .av-orq-topo,
+#cena-arvore .av-orq-num {
+  left: 22px;
+  width: 894px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  white-space: nowrap;
+}
+#cena-arvore .av-orq-topo { top: 20px; height: 56px; }
+#cena-arvore .av-orq-topo b { font: 700 44px/56px var(--sf-text); letter-spacing: -0.015em; }
+#cena-arvore .av-orq-topo span { font: 400 34px/56px var(--sf-text); }
+#cena-arvore .av-orq-num { top: 88px; height: 98px; }
+#cena-arvore .av-tokens {
+  font: 700 86px/98px var(--sf-display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+#cena-arvore .av-de { font: 400 42px/98px var(--sf-text); font-variant-numeric: tabular-nums; }
+
+/* medidor em blocos: 40 blocos de 25k (0 a 1.0M), cada um na cor da sua faixa; a marca de 250k em vermelho */
+#cena-arvore .av-medidor { left: 22px; top: 204px; width: 894px; height: 48px; }
+#cena-arvore .av-bloco {
+  position: absolute;
+  top: 0;
+  height: 48px;
+  border-radius: 5px;
+  overflow: hidden;
+}
+#cena-arvore .av-bloco i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 48px;
+  width: 0;
+}
+#cena-arvore .av-marca {
+  position: absolute;
+  top: -11px;
+  width: 6px;
+  height: 70px;
+  border-radius: 3px;
+  background: var(--av-vermelho);
+  transform-origin: 50% 50%;
+}
+#cena-arvore .av-estado {
+  left: 22px;
+  top: 270px;
+  width: 894px;
+  font: 500 44px/54px var(--sf-text);
+  letter-spacing: -0.012em;
+  color: var(--av-ambar);
+  text-wrap: balance;
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------- KPIs (borda na cor de cada um) */
+#cena-arvore .av-kpi {
+  height: 150px;
+  border: 3px solid var(--av-guia);
+  border-radius: 24px;
+  text-align: center;
+  white-space: nowrap;
+  transform-origin: 50% 50%;
+}
+#cena-arvore .av-kpi .v {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 15px;
+  height: 70px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  font: 700 62px/70px var(--sf-display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  visibility: hidden;
+}
+#cena-arvore .av-kpi .r {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 86px;
+  font: 400 39px/46px var(--sf-text);
+  color: var(--cc-tinta-2);
+}
+#cena-arvore .av-kpi .av-gira { width: 42px; height: 42px; }
+
+/* ---------------------------------------------------------------- Delegação */
+#cena-arvore .av-deleg-tit {
+  left: 22px;
+  top: 20px;
+  font: 700 44px/56px var(--sf-text);
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+/* linha da árvore: ▌ cor do tipo · status · chip do tipo · descrição · contexto · ↑ gerados · tempo */
+#cena-arvore .av-linha {
+  left: 33px;
+  width: 894px;
+  height: 74px;
+  white-space: nowrap;
+  visibility: hidden;
+}
+#cena-arvore .av-linha > * { position: absolute; top: 0; }
+#cena-arvore .av-faixa { left: 0; top: 14px; width: 11px; height: 46px; border-radius: 3px; }
+#cena-arvore .av-ok {
+  top: 25px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--av-verde);
+}
+#cena-arvore .av-gira { overflow: visible; }
+#cena-arvore .av-linha .av-gira { top: 23px; width: 28px; height: 28px; }
+#cena-arvore .av-chip {
+  top: 13px;
+  height: 48px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font: 600 36px/48px var(--sf-text);
+  letter-spacing: -0.005em;
+  transform-origin: 50% 50%;
+}
+#cena-arvore .av-desc {
+  font: 400 30px/74px var(--sf-text);
+  letter-spacing: -0.01em;
+  color: rgba(250, 249, 245, 0.64);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#cena-arvore .av-desc.forte { font-weight: 700; color: var(--cc-tinta); }
+#cena-arvore .av-ctx {
+  left: 546px;
+  width: 124px;
+  text-align: right;
+  font: 700 36px/74px var(--sf-text);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+#cena-arvore .av-sai,
+#cena-arvore .av-tempo {
+  text-align: right;
+  font: 400 29px/74px var(--sf-text);
+  font-variant-numeric: tabular-nums;
+  color: var(--av-trilho);
+}
+#cena-arvore .av-sai { left: 682px; width: 102px; }
+#cena-arvore .av-tempo { left: 796px; width: 98px; }
+/* contexto que acende no fim: cápsula verde atrás do número (sem halo, sem borda) */
+#cena-arvore .av-capsula {
+  top: 14px;
+  height: 46px;
+  border-radius: 23px;
+  background: rgba(74, 222, 128, 0.17);
+  visibility: hidden;
+}
+/* algarismos que rolam (célula do workflow) */
+#cena-arvore .av-rolo { display: inline-block; position: relative; overflow: visible; }
+#cena-arvore .av-rolo > span { display: inline-block; }
+#cena-arvore .av-rolo > span.sai { position: absolute; left: 0; top: 0; }
+
+/* árvore (├─ ╰─) e a seta do crítico: um svg do tamanho do painel */
+#cena-arvore .av-arvore { left: 0; top: 0; overflow: visible; }
+#cena-arvore .av-tronco {
+  fill: none;
+  stroke: var(--av-guia);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#cena-arvore .av-seta,
+#cena-arvore .av-ponta {
+  fill: none;
+  stroke: var(--av-critico);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* destaque "720 mil tokens": SF Pro Display, algarismos tabulares, rolando como um odômetro */
+#cena-arvore .av-heroi {
+  left: 0;
+  top: 0;
+  height: 200px;
+  white-space: nowrap;
+  visibility: hidden;
+}
+#cena-arvore .av-heroi-num {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 200px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 80%, transparent 100%);
+}
+#cena-arvore .av-dig {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font: 700 140px/200px var(--sf-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-align: center;
+  visibility: hidden;
+}
+#cena-arvore .av-heroi-mil {
+  position: absolute;
+  top: 0;
+  font: 700 140px/200px var(--sf-display);
+  letter-spacing: -0.02em;
+  visibility: hidden;
+}
+#cena-arvore .av-heroi-tok {
+  position: absolute;
+  top: 0;
+  font: 600 54px/200px var(--sf-display);
+  letter-spacing: -0.01em;
+  color: var(--cc-tinta-2);
+  visibility: hidden;
+}
+
+/* legenda das faixas e rodapé, centrados embaixo da delegação */
+#cena-arvore .av-legenda {
+  left: 0;
+  width: 960px;
+  text-align: center;
+  white-space: nowrap;
+}
+#cena-arvore .av-leg-linha { height: 48px; }
+/* 38 px no painel: no plano final (escala 1) o item em destaque (×1,06) fica com 40 px na tela */
+#cena-arvore .av-leg {
+  display: inline-block;
+  margin: 0 16px;
+  border-radius: 999px;
+  font: 400 38px/48px var(--sf-text);
+  color: var(--cc-tinta-2);
+  transform-origin: 50% 50%;
+}
+#cena-arvore .av-leg b { font-weight: 700; }
+#cena-arvore .av-leg .q { font-weight: 400; }
+#cena-arvore .av-rodape {
+  left: 70px;
+  width: 820px;
+  text-align: center;
+  font: 400 29px/40px var(--sf-text);
+  color: var(--cc-tinta-3);
+  text-wrap: balance;
+}

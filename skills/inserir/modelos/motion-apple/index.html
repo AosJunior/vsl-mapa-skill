@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Inserções · Claude × ChatGPT (mods)</title>
+<link rel="stylesheet" href="estilo.css">
+<!-- cada cena tem o seu .css; um arquivo que ainda não existe só fica sem estilo -->
+<link rel="stylesheet" href="cenas/gancho.css">
+<link rel="stylesheet" href="cenas/claudecode.css">
+<link rel="stylesheet" href="cenas/arvore.css">
+<link rel="stylesheet" href="cenas/prompt.css">
+<link rel="stylesheet" href="cenas/final.css">
+<link rel="stylesheet" href="cenas/legenda.css">
+</head>
+<body>
+<div id="palco">
+  <img id="fundo-desfocado" alt="">
+  <div id="quadro"><img id="fundo-nitido" alt=""></div>
+  <div id="cenas"></div>
+</div>
+<script src="motor.js"></script>
+<!-- cada cena registra M.cena(nome, {z, init, update}); arquivo ausente não quebra as outras -->
+<script src="cenas/gancho.js"></script>
+<script src="cenas/claudecode.js"></script>
+<script src="cenas/arvore.js"></script>
+<script src="cenas/prompt.js"></script>
+<script src="cenas/final.js"></script>
+<script src="cenas/legenda.js"></script>
+</body>
+</html>
