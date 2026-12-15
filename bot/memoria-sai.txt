@@ -1,0 +1,6 @@
+# Linhas do MEMORY.md do bot que a skill vsl-mapa substitui. Uma por linha: o começo do fato, sem o "- ".
+# O instalar_vps.sh tira cada linha que começa assim pelo `orca-ide bot memory forget`; as outras ficam.
+2026-12-11 Edição na VPS: Opus xhigh só no motion
+2026-12-12 Ritmo (Junior): pode rodar vários workers
+2026-12-11 Método do time: black-motion antes de cena
+2026-12-14 A VSL do Mapa saiu daqui

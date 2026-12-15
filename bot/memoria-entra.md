@@ -1,0 +1,4 @@
+- 2026-12-15 Edição sempre pela skill `vsl-mapa`, chamada pela ferramenta Skill. Ela substitui as regras de 11 e 12/12 (modelo leve e esforço baixo fora do motion, fila de até 6 vagas, kit do curso): memory/regras-edicao.md.
+- 2026-12-15 Todo worker sai com `--model` e `--effort` explícitos no `worker-start`, pela tabela "Quem faz o quê" da `vsl-mapa`.
+- 2026-12-15 O Junior fala direto com este chat; o pedido dele entra literal, com as imagens, no PEDIDOS-DO-DONO.md. Conflito entre pedidos vai a ele antes de executar.
+- 2026-12-15 A VSL v5.2 fechou no Mac em 14/12 e está entregue; a cópia está em ~/midia/vsl-mapa/entrega/. As próximas leads e correções saem daqui, pela `vsl-mapa`, quando o Junior pedir, sobre o corpo congelado da v5.2.
