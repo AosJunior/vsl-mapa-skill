@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        /* Gancho de exemplo (0–5,6 s). Copie as técnicas, não o layout: protagonismo por profundidade e luz, roleta
+           girando desde o quadro 0, frase que rola, selo que viaja, brilho depois do pouso.
+           Zona da cena: y 250–1430, x 72–1008 (a legenda e a interface do Instagram ficam abaixo).
+           {{…}} = marcador: troque pelo texto da peça. As cores dos lados também são marcadores. */
+        #root { position: absolute; inset: 0; overflow: hidden; color: #f5f5f7; font-family: "Inter", sans-serif; font-variant-numeric: tabular-nums;
+          /* {{cores dos lados}}: as mesmas da _regua.md, do COR_A/COR_B abaixo e do assets/roletas.js */
+          --lado-a: #E8B482; --lado-a-90: rgba(232, 180, 130, 0.9); --lado-a-55: rgba(232, 180, 130, 0.55); --lado-a-45: rgba(232, 180, 130, 0.45);
+          --lado-b: #A5C5E5; --lado-b-90: rgba(165, 197, 229, 0.9); --lado-b-55: rgba(165, 197, 229, 0.55); --lado-b-45: rgba(165, 197, 229, 0.45); }
+
+        /* frase que rola entre os dois estados: contêiner de uma linha com overflow hidden */
+        #gc-frase { position: absolute; left: 72px; right: 72px; top: 250px; height: 64px; overflow: hidden; }
+        .gc-frase-l { position: absolute; left: 0; right: 0; top: 0; text-align: center; font: 900 50px/64px "Inter"; letter-spacing: -0.015em; white-space: nowrap; }
+        .gc-cor-a { color: var(--lado-a); }
+        .gc-cor-b { color: var(--lado-b); }
+
+        /* roleta: assets/roleta.js monta os dígitos dentro do #gc-num; aqui só fonte, cor e largura do ponto */
+        #gc-num { position: absolute; left: 0; right: 0; top: 328px; height: 170px; display: flex; justify-content: center; color: var(--lado-a); font: 900 170px/170px "Inter"; letter-spacing: -0.02em; }
+        #gc-num .rl-sep[data-c="."] { height: 170px; width: 0.24em; text-align: center; }
+        #gc-brilho { position: absolute; top: 318px; left: 0; width: 260px; height: 190px; mix-blend-mode: overlay; pointer-events: none;
+          background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.95) 50%, rgba(255,255,255,0) 100%); }
+        #gc-rotulo { position: absolute; left: 72px; right: 72px; top: 508px; text-align: center; font: 800 32px/1 "Inter"; letter-spacing: 0.16em; color: #8e8e93; white-space: nowrap; }
+
+        /* palco: retratos sobre o chão (y 1240). Rim light = cópia do recorte com brightness(0) e 3 drop-shadow na cor
+           do lado, atrás da foto P&B. --luz e --desfoque dão a profundidade. O recorte entra como fundo CSS das duas
+           camadas: duas <img> do mesmo arquivo dão o aviso duplicate_media_discovery_risk no check.
+           A caixa tem 100 px de folga dos lados e em cima para o halo: a máscara corta tudo o que passa da caixa, e um
+           halo cortado vira um retângulo de luz na tela. O retrato fica em x 30–590 (A) e 490–1050 (B), y 600–1240.
+           {{recortes}}: troque silhueta.svg pelo PNG com alfa de cada lado. */
+        .gc-pessoa { position: absolute; top: 500px; width: 760px; height: 740px; transform-origin: 50% 100%;
+          -webkit-mask-image: linear-gradient(#000 78%, transparent 100%); mask-image: linear-gradient(#000 78%, transparent 100%); }
+        #gc-a { left: -70px; }
+        #gc-b { right: -70px; }
+        .gc-aura, .gc-foto { position: absolute; left: 100px; right: 100px; top: 100px; bottom: 0; background-position: center bottom; background-size: contain; background-repeat: no-repeat; }
+        #gc-a .gc-aura, #gc-a .gc-foto { background-image: url("assets/img/silhueta.svg"); }
+        #gc-b .gc-aura, #gc-b .gc-foto { background-image: url("assets/img/silhueta.svg"); }
+        #gc-a .gc-aura { filter: brightness(0) drop-shadow(0 0 3px var(--lado-a)) drop-shadow(0 0 22px var(--lado-a-90)) drop-shadow(0 0 48px var(--lado-a-55)); }
+        #gc-b .gc-aura { filter: brightness(0) drop-shadow(0 0 3px var(--lado-b)) drop-shadow(0 0 22px var(--lado-b-90)) drop-shadow(0 0 48px var(--lado-b-55)); }
+        .gc-foto { filter: grayscale(1) contrast(1.12) brightness(var(--luz, 1)) blur(var(--desfoque, 0px)); }
+
+        #gc-chao { position: absolute; left: 72px; top: 1240px; width: 936px; height: 2px; background: rgba(245,245,247,0.85); transform-origin: 50% 50%; }
+        .gc-chao-luz { position: absolute; top: 1206px; width: 520px; height: 70px; }
+        #gc-luz-a { left: 50px; background: radial-gradient(ellipse at center, var(--lado-a-55), rgba(0,0,0,0) 70%); }
+        #gc-luz-b { right: 50px; background: radial-gradient(ellipse at center, var(--lado-b-55), rgba(0,0,0,0) 70%); }
+        .gc-tag { position: absolute; top: 1262px; font: 800 40px/1 "Inter"; letter-spacing: 0.02em; white-space: nowrap; }
+        #gc-tag-a { left: 72px; }
+        #gc-tag-b { right: 72px; }
+
+        /* selo que viaja até quem está na frente */
+        #gc-selo { position: absolute; z-index: 5; top: 600px; left: 150px; width: 320px; height: 64px; border-radius: 999px; background: #1c1c1e;
+          border: 2px solid var(--lado-a); box-shadow: 0 0 22px var(--lado-a-45), 0 16px 40px rgba(0,0,0,0.6); }
+        #gc-selo svg { position: absolute; left: 22px; top: 16px; width: 32px; height: 32px; color: var(--lado-a); }
+        .gc-selo-t { position: absolute; left: 0; right: 0; top: 0; height: 60px; display: flex; align-items: center; justify-content: center; font: 900 30px/1 "Inter"; letter-spacing: 0.08em; white-space: nowrap; }
+        #gc-selo-a { padding-left: 34px; }
+
+        #gc-fonte { position: absolute; left: 72px; right: 72px; top: 1352px; text-align: center; font: 600 30px/1 "Inter"; color: #8e8e93; white-space: nowrap; }
+      </style>
+
+      <div id="root" data-composition-id="gancho" data-width="1080" data-height="1920">
+        <div id="gc-frase">
+          <div id="gc-frase-a" class="gc-frase-l" data-layout-allow-overflow><span class="gc-cor-a">{{LADO A}}</span> {{FRASE 1}}</div>
+          <div id="gc-frase-b" class="gc-frase-l" data-layout-allow-overflow><span class="gc-cor-b">{{LADO B}}</span> {{FRASE 2}}</div>
+        </div>
+        <div id="gc-num"></div>
+        <div id="gc-brilho" data-layout-allow-overflow></div>
+        <div id="gc-rotulo">{{O QUE O NÚMERO MEDE}}</div>
+
+        <div id="gc-luz-a" class="gc-chao-luz"></div>
+        <div id="gc-luz-b" class="gc-chao-luz"></div>
+        <div id="gc-b" class="gc-pessoa" data-layout-allow-overflow><div class="gc-aura"></div><div class="gc-foto"></div></div>
+        <div id="gc-a" class="gc-pessoa" data-layout-allow-overflow><div class="gc-aura"></div><div class="gc-foto"></div></div>
+        <div id="gc-chao"></div>
+        <div id="gc-tag-a" class="gc-tag">{{LADO A}}</div>
+        <div id="gc-tag-b" class="gc-tag">{{LADO B}}</div>
+
+        <div id="gc-selo">
+          <svg viewBox="0 0 32 32"><path id="gc-visto" d="M6 17 L13 24 L27 9" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <div id="gc-selo-a" class="gc-selo-t">{{SELO A}}</div>
+          <div id="gc-selo-b" class="gc-selo-t">{{SELO B}}</div>
+        </div>
+        <div id="gc-fonte">{{fonte}} · {{data}}</div>
+      </div>
+
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const R = document.querySelector("#root[data-composition-id='gancho']") || document;
+          const $ = (s) => R.querySelector(s);
+          const INICIO = 0; // início da cena no tempo do código (o do briefings/palavras-voz.json)
+          const T0 = VOZ.w(INICIO); // = data-start desta cena no index.html
+          const a = (t) => +(VOZ.w(t) - T0).toFixed(3); // tempo do código → tempo real da voz → tempo local da timeline
+          const COR_A = "#E8B482", COR_B = "#A5C5E5"; // {{cores dos lados}}, iguais às do CSS acima
+          const sombra = (rgba) => `0 0 22px ${rgba}, 0 16px 40px rgba(0,0,0,0.6)`;
+
+          // Fala de exemplo (início de cada palavra, no tempo do código):
+          // Lado@0.10 A@0.38 ficou@0.62 na@0.92 frente@1.02 por@1.40 mais@1.56 de@1.74 1@1.86 milhão.@2.06 |
+          // Só@2.90 que@3.04 antes@3.20 o@3.52 lado@3.60 B@3.84 liderava@4.02 por@4.46 7@4.60 milhões.@4.82 | (fim 5,30)
+
+          // ---------- roleta: nasce girando no quadro 0 e trava na palavra; na virada, gira de novo até o outro valor ----------
+          // Configuração em assets/roletas.js (gc-a e gc-b); a peça é assets/roleta.js.
+          const num = $("#gc-num");
+          ROLETA.montar(num, ROLETAS["gc-a"]);
+          const r1 = ROLETA.animar(tl, num, ROLETAS["gc-a"], a);
+          ROLETA.animar(tl, num, ROLETAS["gc-b"], a);
+          tl.fromTo("#gc-brilho", { x: -320 }, { x: 1140, duration: 0.65, ease: "power2.inOut" }, r1.ultima + 0.02); // brilho depois do pouso
+          tl.fromTo("#gc-rotulo", { color: "#8e8e93" }, { color: "#f5f5f7", duration: 0.3 }, a(2.3));
+
+          // ---------- palco: A grande, na frente e aceso; B menor, escuro, atrás ----------
+          tl.fromTo("#gc-chao", { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power4.out" }, a(0));
+          tl.fromTo("#gc-a", { scale: 1.07, y: 26, "--luz": 0.85, "--desfoque": "0px" }, { scale: 1, y: 0, "--luz": 1, "--desfoque": "0px", duration: 0.9, ease: "expo.out" }, a(0));
+          tl.fromTo("#gc-b", { scale: 0.68, "--luz": 0.25 }, { scale: 0.72, "--luz": 0.42, duration: 0.9, ease: "expo.out" }, a(0));
+          tl.fromTo("#gc-a .gc-aura", { opacity: 0.35 }, { opacity: 1, duration: 0.8, ease: "power2.out" }, a(0));
+          tl.fromTo("#gc-b .gc-aura", { opacity: 0 }, { opacity: 0.22, duration: 0.8, ease: "power2.out" }, a(0));
+          tl.fromTo("#gc-luz-a", { opacity: 0.2 }, { opacity: 1, duration: 0.8 }, a(0));
+          tl.fromTo("#gc-luz-b", { opacity: 0 }, { opacity: 0.15, duration: 0.8 }, a(0));
+          tl.fromTo("#gc-tag-a", { autoAlpha: 0.4, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out" }, a(0.1));
+          tl.fromTo("#gc-tag-b", { autoAlpha: 0.2, y: 12 }, { autoAlpha: 0.5, y: 0, duration: 0.45, ease: "power3.out" }, a(0.1));
+          tl.fromTo("#gc-fonte", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, a(0.2));
+          tl.set("#gc-a", { zIndex: 2 }, a(0));
+          tl.set("#gc-b", { zIndex: 1 }, a(0));
+
+          // «frente» (1,02): o selo pousa sobre quem está na frente e o visto se desenha
+          tl.set("#gc-selo-b", { autoAlpha: 0 }, a(0));
+          tl.fromTo("#gc-selo", { autoAlpha: 0, y: -24 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "back.out(1.4)" }, a(1.02));
+          tl.fromTo("#gc-visto", { strokeDasharray: 32, strokeDashoffset: 32 }, { strokeDashoffset: 0, duration: 0.32, ease: "power2.out" }, a(1.25));
+
+          // «antes» (3,20): a história vira. A profundidade troca, o selo viaja, a frase rola e o número gira de novo.
+          const V = a(3.2);
+          tl.to("#gc-a", { scale: 0.72, "--luz": 0.42, duration: 0.65, ease: "power3.inOut" }, V);
+          tl.to("#gc-b", { scale: 1, "--luz": 1, duration: 0.65, ease: "power3.inOut" }, V);
+          tl.set("#gc-a", { zIndex: 1 }, V + 0.32); // a troca de frente acontece no meio do movimento
+          tl.set("#gc-b", { zIndex: 2 }, V + 0.32);
+          tl.to("#gc-a .gc-aura", { opacity: 0.22, duration: 0.6 }, V);
+          tl.to("#gc-b .gc-aura", { opacity: 1, duration: 0.6 }, V);
+          tl.to("#gc-luz-a", { opacity: 0.15, duration: 0.6 }, V);
+          tl.to("#gc-luz-b", { opacity: 1, duration: 0.6 }, V);
+          tl.to("#gc-tag-a", { autoAlpha: 0.5, duration: 0.4 }, V);
+          tl.to("#gc-tag-b", { autoAlpha: 1, duration: 0.4 }, V);
+          tl.to("#gc-selo", { x: 460, duration: 0.6, ease: "power3.inOut" }, V + 0.05);
+          tl.to("#gc-selo", { borderColor: COR_B, boxShadow: sombra("rgba(165, 197, 229, 0.45)"), duration: 0.4 }, V + 0.2);
+          tl.to(["#gc-selo-a", "#gc-selo svg"], { autoAlpha: 0, duration: 0.18 }, V + 0.1);
+          tl.to("#gc-selo-b", { autoAlpha: 1, duration: 0.25 }, V + 0.3);
+          tl.fromTo("#gc-frase-a", { yPercent: 0 }, { yPercent: -110, duration: 0.42, ease: "power3.inOut" }, V);
+          tl.fromTo("#gc-frase-b", { yPercent: 110 }, { yPercent: 0, duration: 0.42, ease: "power3.inOut" }, V);
+          tl.to("#gc-num", { color: COR_B, duration: 0.35, ease: "power1.out" }, V); // a trava já sai na cor da configuração
+
+          // «liderava» (4,02): quem ficou para trás recua mais no fundo
+          tl.to("#gc-a", { scale: 0.62, y: -18, "--luz": 0.3, "--desfoque": "2.5px", duration: 0.6, ease: "power2.inOut" }, a(4.02));
+          tl.to("#gc-luz-a", { opacity: 0, duration: 0.5 }, a(4.02));
+
+          // saída (5,30): tudo sai em power3.in; o chão fica até o fim da janela, e a cena seguinte começa nele
+          const SAI = a(5.3);
+          tl.to(["#gc-frase", "#gc-num", "#gc-rotulo", "#gc-selo"], { y: -40, autoAlpha: 0, duration: 0.28, ease: "power3.in", stagger: 0.03 }, SAI);
+          tl.to([".gc-pessoa", ".gc-chao-luz", ".gc-tag"], { y: 60, autoAlpha: 0, duration: 0.3, ease: "power3.in" }, SAI);
+          tl.to("#gc-fonte", { autoAlpha: 0, duration: 0.25, ease: "power2.in" }, SAI);
+
+          window.__timelines["gancho"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

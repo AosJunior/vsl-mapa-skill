@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/voz.js"></script>
+    <script src="assets/mola.js"></script>
+    <script src="assets/roleta.js"></script>
+    <script src="assets/roletas.js"></script>
+    <style>
+      @font-face { font-family: "Inter"; font-weight: 400; src: url("assets/fontes/inter-latin-400-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 600; src: url("assets/fontes/inter-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 700; src: url("assets/fontes/inter-latin-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 800; src: url("assets/fontes/inter-latin-800-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 900; src: url("assets/fontes/inter-latin-900-normal.woff2") format("woff2"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      body { font-family: "Inter", sans-serif; color: #f5f5f7; }
+      #marca-dagua { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+      #marca-dagua span { font-family: "Inter", sans-serif; font-weight: 400; font-size: 60px; letter-spacing: 0.01em; color: rgba(255, 255, 255, 0.10); white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <!-- Esqueleto do projeto motion da /black-motion. {{…}} = marcador: troque pelo valor da peça.
+         Ordem no DOM = ordem de empilhamento: a cena seguinte fica por cima da anterior; a legenda, por cima das cenas;
+         a marca d'água, por cima de tudo.
+         Janelas em tempo real: data-start = VOZ.w(início da cena no tempo do código); com o assets/voz.js vazio, é o
+         próprio início. A duração da raiz, do <audio> e da marca d'água = fim da narração + o quadro final parado.
+         Uma cena por arquivo em compositions/, com id, prefixo e track próprios.
+         O narracao.wav do esqueleto é silêncio de 8 s, só para o check rodar: a narração aprovada entra no lugar dele
+         (até lá, o check avisa audio_clip_silent). -->
+    <div id="main" data-composition-id="main" data-start="0" data-duration="8" data-width="1080" data-height="1920">
+      <audio id="voz" src="narracao.wav" data-start="0" data-duration="8" data-track-index="0" data-volume="1"></audio>
+      <div id="cena-gancho" class="clip" data-composition-id="gancho" data-composition-src="compositions/gancho.html"
+           data-start="0" data-duration="5.6" data-track-index="1" data-width="1080" data-height="1920"></div>
+      <!-- {{cenas}}: uma linha como a do gancho por cena, cada uma no seu track (2, 3, …). -->
+      <!-- Legenda: o vídeo inteiro. Os grupos saem do briefings/legenda-grupos.cjs (assets/legenda-grupos.js). -->
+      <div id="cena-legenda" class="clip" data-composition-id="legenda" data-composition-src="compositions/legenda.html"
+           data-start="0" data-duration="8" data-track-index="8" data-track-kind="captions" data-width="1080" data-height="1920"></div>
+      <!-- Marca d'água contra cópias: parada, no centro, branca a 10 %, por cima de tudo, do início ao fim. -->
+      <div id="marca-dagua" class="clip" data-layout-ignore data-start="0" data-duration="8" data-track-index="9"><span>{{@perfil}}</span></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

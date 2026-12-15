@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        /* PILOTO OUSADO «filme Apple» (05/11), 0 → 15,02 s: gancho + modelos num PLANO SÓ.
+           Um espaço 3D contínuo (#os-palco com perspective, #os-cam = a câmera) atravessado por uma câmera só.
+           Nenhum corte: cada estado vira o próximo pelo mesmo objeto. Briefing: briefings/_ousado.md.
+
+           Mundo (plano z = 0 em px de tela quando a câmera está em casa):
+             pergunta  «A IA / PENSA? / ou / REPETE?» centrada em x 540, linhas em y 256 · 450 · 600 · 752
+             estudo    maçã + print do arXiv, nasce em z −1400 (fundo) e atravessa a câmera
+             pílula    PERGUNTA de vidro 420×124 em (540, 428): nasce do bloco da pergunta e se divide nas duas pistas
+             pistas    cobre em x 90–510 (direto), azul em x 570–990 (pensam antes), rótulo em y 318; em casa
+                       (câmera em 0) o quadro final ocupa o miolo x 90–990, y 301–1364
+
+           LEDGER DE EMENDAS (escrito antes do código; eixo e sentido iguais dos dois lados; z = escala aparente):
+             E1 2,64  estudo atravessa a câmera (z+)          → câmera avança até a pergunta (z+)           atravessar
+             E2 5,30  bloco da pergunta encolhe (z−)          → pílula nasce com a largura dele e segue encolhendo (z−),
+                                                               v0 herdado; a câmera entra (z+) o tempo todo    texto → rótulo
+             E3 6,32  pílula se divide (x− | x+)              → câmera recua com as duas (z−)               divisão líquida
+             E4 7,84  câmera vai à pista cobre (órbita +4°)   → trilho desce (y+) e a RESPOSTA chega no fim dele
+             E5 8,84  DIRETO gigante encolhe (z−)             → é o próprio rótulo da pista (mesmo objeto)
+             E6 9,14  câmera vai à pista azul (órbita −4°)    → PENSAM sobe da máscara (y−)
+             E7 9,86  PENSAM ANTES encolhe (z−), linhas se abrem (x±) → viram UMA linha de rótulo (mesmos objetos)
+             E8 10,12 trilho desce (y+)                       → rascunho abre para baixo (y+, v0 herdado) → câmera desce junto
+             E9 12,98 câmera recua para casa (z−)             → logos assentam; o quadro final compara as duas pistas
+             S1 15,02 (saída) pista cobre recua e some (14,36); a câmera avança (z+) e a pista azul atravessa a lente
+                      (14,62 → 15,02, power3.in) → quadro de T: só a luz branco frio --la 0,12 em (540, 860), --lr 700
+           Pistas: a de fora do foco sai INTEIRA do quadro (x ±300, z −200, desfocada) e volta em E9.
+           Ritmo: quietude → gesto (mola do assets/mola.js) → quietude de 0,4–0,8 s antes do próximo gesto. */
+        #root { position: absolute; inset: 0; overflow: hidden; background: #000; color: #f5f5f7; font-family: "Inter", sans-serif; }
+
+        /* ---------- luz ambiente: uma cor só, vinda do protagonista (tela, fora do 3D) ---------- */
+        #os-luz { position: absolute; inset: 0; pointer-events: none;
+          background: radial-gradient(calc(var(--lr, 700) * 1px) calc(var(--lr, 700) * 0.86px) at calc(var(--lx, 540) * 1px) calc(var(--ly, 760) * 1px),
+            rgba(var(--cr, 214), var(--cg, 226), var(--cb, 255), calc(var(--la, 0.16) * 1)) 0%,
+            rgba(var(--cr, 214), var(--cg, 226), var(--cb, 255), calc(var(--la, 0.16) * 0.62)) 26%,
+            rgba(var(--cr, 214), var(--cg, 226), var(--cb, 255), calc(var(--la, 0.16) * 0.28)) 50%,
+            rgba(var(--cr, 214), var(--cg, 226), var(--cb, 255), calc(var(--la, 0.16) * 0.08)) 74%,
+            rgba(0, 0, 0, 0) 100%); }
+
+        /* ---------- palco 3D: a câmera é o #os-cam ---------- */
+        #os-palco { position: absolute; inset: 0; perspective: 1600px; perspective-origin: 540px 860px; }
+        #os-cam { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-style: preserve-3d; transform-origin: 540px 860px; }
+        .os-g { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-style: preserve-3d; }
+        /* plano chapado: elementos coplanares (z = 0) ficam num plano só. Dentro de um preserve-3d, planos coplanares
+           que se sobrepõem são ordenados pelo Chrome sem garantir a ordem do DOM: no piloto, o plano de «A IA» cortava
+           em linha reta o brilho de «PENSA?» (o «retângulo» de 3–4,5 s). Profundidade real só onde há z próprio. */
+        .os-plano { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-style: flat; }
+        /* profundidade: quem sai de foco ganha --desfoque e perde --luz (herdados do grupo, aplicados na folha) */
+        .os-f { filter: brightness(var(--luz, 1)) blur(var(--desfoque, 0px)); }
+
+        /* ---------- estudo: maçã (máscara do SVG real + metal + brilho) e o print do paper ---------- */
+        #os-maca { position: absolute; left: 410px; top: -296px; width: 260px; height: 320px;
+          filter: drop-shadow(0 0 2px rgba(255, 255, 255, var(--rim, 0.4))) drop-shadow(0 0 30px rgba(255, 255, 255, calc(var(--rim, 0.4) * 0.45)))
+                  brightness(var(--luz, 1)) blur(var(--desfoque, 0px)); }
+        #os-maca-metal { position: absolute; inset: 0; overflow: hidden;
+          -webkit-mask: url("assets/comum/logos/apple.svg") center / contain no-repeat; mask: url("assets/comum/logos/apple.svg") center / contain no-repeat;
+          background: linear-gradient(180deg, #f5f5f7 0%, #d1d1d6 55%, #9a9aa0 100%); }
+        #os-maca-brilho { position: absolute; top: -60px; left: 0; width: 200px; height: 460px;
+          background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 1) 50%, rgba(255, 255, 255, 0) 100%); }
+        #os-paper { position: absolute; left: 50px; top: 163px; width: 980px; height: 392px; border-radius: 30px; overflow: hidden; background: #fff;
+          box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(214, 226, 255, calc(0.18 * var(--brilho, 1)));
+          -webkit-mask: linear-gradient(180deg, #000 0%, #000 64%, rgba(0, 0, 0, 0) 100%); mask: linear-gradient(180deg, #000 0%, #000 64%, rgba(0, 0, 0, 0) 100%);
+          filter: brightness(var(--luz, 1)) blur(var(--desfoque, 0px)); }
+        #os-paper img { position: absolute; left: 0; top: 0; width: 980px; height: 591px; display: block; }
+
+        /* ---------- tipografia de keynote: Inter 900, −0,04 em; cada linha sobe de dentro de um recorte ---------- */
+        .os-linha { position: absolute; left: 0; width: 1080px; text-align: center; white-space: nowrap;
+          clip-path: inset(-120px -200px 0px -200px); }
+        .os-linha > span { display: inline-block; font-weight: 900; letter-spacing: -0.04em; line-height: 1;
+          filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, var(--rim, 0))) drop-shadow(0 0 26px rgba(255, 255, 255, calc(var(--rim, 0) * 0.5)))
+                  brightness(var(--luz, 1)) blur(var(--wb, 0px)) blur(var(--desfoque, 0px)); }
+        /* linha de 1 em de altura: o topo das maiúsculas fica em 0,136 em e a base em 0,864 em (métricas do Inter) */
+        #os-l-aia { top: 148px; height: 216px; font-size: 216px; }
+        #os-l-pensa { top: 342px; height: 216px; font-size: 216px; }
+        #os-l-ou { top: 540px; height: 120px; font-size: 120px; }
+        #os-l-ou > span { color: #8e8e93; }
+        #os-l-repete { top: 644px; height: 216px; font-size: 216px; }
+        /* ecos de REPETE?: cópias vazadas atrás, em profundidade (z) */
+        .os-eco { position: absolute; left: 0; top: 644px; width: 1080px; height: 216px; text-align: center; white-space: nowrap;
+          font: 900 216px/1 "Inter"; letter-spacing: -0.04em; color: #000; -webkit-text-stroke: 3px #8e8e93; }
+
+        /* ---------- Liquid Glass: refração real do que passa atrás (backdrop + mapa de deslocamento da cápsula),
+           borda especular que corre com o movimento (--ang), sombra cromática leve; materializa pelo lensing ---------- */
+        .os-vidro { position: absolute; border-radius: 999px; overflow: visible;
+          -webkit-backdrop-filter: var(--lente) blur(var(--vb, 0px)) brightness(var(--vl, 1.12)) saturate(1.6);
+          backdrop-filter: var(--lente) blur(var(--vb, 0px)) brightness(var(--vl, 1.12)) saturate(1.6);
+          background: linear-gradient(180deg, rgba(255, 255, 255, calc(var(--vf, 0.07) * 1.4)) 0%, rgba(255, 255, 255, calc(var(--vf, 0.07) * 0.6)) 100%);
+          box-shadow: 0 calc(var(--sh, 1) * 22px) calc(var(--sh, 1) * 50px) rgba(0, 0, 0, calc(var(--sh, 1) * 0.55)),
+                      0 calc(var(--sh, 1) * 10px) calc(var(--sh, 1) * 44px) rgba(var(--tr, 214), var(--tg, 226), var(--tb, 255), calc(var(--sh, 1) * 0.16)),
+                      inset 0 1px 1px rgba(255, 255, 255, calc(var(--spec, 1) * 0.35)),
+                      inset 0 12px 18px -6px rgba(255, 255, 255, calc(var(--spec, 1) * 0.09)),
+                      inset 0 -10px 20px -8px rgba(var(--tr, 214), var(--tg, 226), var(--tb, 255), calc(var(--spec, 1) * 0.12)); }
+        .os-borda { position: absolute; inset: 0; border-radius: inherit; padding: 2.5px; pointer-events: none; opacity: var(--spec, 1);
+          background: conic-gradient(from calc(var(--ang, 0) * 1deg),
+            rgba(255, 255, 255, 0.95) 0deg, rgba(255, 255, 255, 0.22) 50deg, rgba(255, 255, 255, 0.06) 120deg,
+            rgba(255, 255, 255, 0.55) 180deg, rgba(255, 255, 255, 0.16) 235deg, rgba(255, 255, 255, 0.05) 300deg, rgba(255, 255, 255, 0.95) 360deg);
+          -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+        .os-vidro-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: inherit;
+          font: 800 50px/1 "Inter"; letter-spacing: 0.04em; color: #f5f5f7; white-space: nowrap; }
+        .os-vidro-txt > span { display: inline-block; filter: blur(var(--wb, 0px)); }
+        #os-perg { left: 330px; top: 366px; width: 420px; height: 124px; }
+        /* vidro fora de foco: a borda e o texto perdem luz e ganham desfoque (o elemento de vidro em si não leva filter) */
+        .os-vidro .os-borda, .os-vidro .os-borda-cor, .os-vidro .os-vidro-txt { filter: brightness(var(--luz, 1)) blur(var(--desfoque, 0px)); }
+        /* borda na cor do lado (acende em «IA»): cobre ou azul, por cima da especular */
+        .os-borda-cor { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: var(--cor, 0);
+          box-shadow: inset 0 0 0 2.5px rgb(var(--tr), var(--tg), var(--tb)), 0 0 calc(var(--halo, 1) * 26px) rgba(var(--tr), var(--tg), var(--tb), calc(var(--halo, 1) * 0.45)); }
+        .os-cobre { --tr: 232; --tg: 180; --tb: 130; }
+        .os-azul { --tr: 165; --tg: 197; --tb: 229; }
+        /* resposta: vidro tingido (faixa de tons da cor do lado) */
+        .os-resp { background: linear-gradient(180deg, rgba(var(--tr), var(--tg), var(--tb), calc(var(--vf, 0.07) * 3.4)) 0%, rgba(var(--tr), var(--tg), var(--tb), calc(var(--vf, 0.07) * 1.6)) 100%); }
+        #os-pl { left: 90px; top: 366px; width: 420px; height: 124px; }
+        #os-pr { left: 570px; top: 366px; width: 420px; height: 124px; }
+        #os-rl { left: 90px; top: 600px; width: 420px; height: 124px; }
+        #os-rr { left: 570px; top: 1108px; width: 420px; height: 124px; }
+
+        /* divisão líquida: duas cápsulas brancas sob um filtro de gota (desfoque + limiar alto); só o contorno e um véu */
+        #os-goo { position: absolute; left: 40px; top: 300px; width: 1000px; height: 256px; filter: url(#os-goo-f); }
+        .os-bola { position: absolute; top: 66px; width: 420px; height: 124px; border-radius: 62px; background: #fff; }
+        #os-gl { left: 50px; }
+        #os-gr { left: 530px; }
+
+        /* tipografia de keynote nas pistas: entra gigante (Inter 900, −0,04 em) atrás do vidro e vira o rótulo */
+        .os-gig { position: absolute; text-align: center; white-space: nowrap; clip-path: inset(-200px -400px 0px -400px); transform-origin: 50% 50%; }
+        .os-gig > span { display: inline-block; font-weight: 900; line-height: 1; letter-spacing: -0.04em;
+          filter: drop-shadow(0 0 1.5px rgba(var(--tr), var(--tg), var(--tb), var(--rim, 0))) drop-shadow(0 0 30px rgba(var(--tr), var(--tg), var(--tb), calc(var(--rim, 0) * 0.55)))
+                  brightness(var(--luz, 1)) blur(var(--desfoque, 0px)); }
+        .os-gig.os-cobre > span { color: #E8B482; }
+        .os-gig.os-azul > span { color: #A5C5E5; }
+        /* a palavra gigante sobe de DENTRO do vidro da pílula PERGUNTA: o recorte fica em y 400, no bisel da pílula
+           (topo 366) e ACIMA do texto dela (maiúsculas a partir de 410), então a palavra passa refratada pelo vidro e
+           nunca cruza o texto; assenta com a linha de base em y 351, 15 px acima da pílula */
+        #os-g-direto { left: -300px; top: 178px; width: 1200px; height: 222px; font-size: 200px; transform-origin: 50% 100px; }
+        #os-g-pensam { left: 180px; top: 59px; width: 1200px; height: 170px; font-size: 166px; transform-origin: 50% 83px; }
+        #os-g-antes { left: 180px; top: 208px; width: 1200px; height: 192px; font-size: 166px; transform-origin: 50% 83px; }
+
+        /* trilhos: a haste se desenha de cima para baixo (scaleY com origem no topo); a ponta é um brilho que desce com ela */
+        .os-trilho { position: absolute; width: 6px; border-radius: 3px; transform-origin: 50% 0%;
+          background: rgb(var(--tr), var(--tg), var(--tb)); box-shadow: 0 0 14px rgba(var(--tr), var(--tg), var(--tb), calc(0.7 * var(--halo, 1)));
+          filter: brightness(var(--luz, 1)) blur(var(--desfoque, 0px)); }
+        #os-tl { left: 297px; top: 498px; height: 94px; }
+        #os-tr1 { left: 777px; top: 498px; height: 94px; }
+        #os-tr2 { left: 777px; top: 1028px; height: 72px; }
+
+        /* rascunho: cartão de conteúdo (não é vidro), abre de cima para baixo; as linhas se escrevem e rolam */
+        #os-rasc { position: absolute; left: 570px; top: 600px; width: 420px; height: 420px; border-radius: 30px; transform-origin: 50% 0%;
+          background: var(--fundo-c, #2c2c2e); border: 2px solid rgba(165, 197, 229, 0.5);
+          box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(165, 197, 229, calc(0.22 * var(--halo, 1)));
+          filter: brightness(var(--luz, 1)) blur(var(--desfoque, 0px)); }
+        #os-rasc-tit { position: absolute; left: 0; right: 0; top: 28px; height: 56px; text-align: center; white-space: nowrap;
+          font: 800 48px/56px "Inter"; letter-spacing: 0.05em; color: #A5C5E5; }
+        #os-rasc-tit > span { display: inline-block; filter: blur(var(--wb, 0px)); }
+        #os-janela { position: absolute; left: 34px; right: 34px; top: 110px; bottom: 26px; overflow: hidden;
+          -webkit-mask: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000 22%, #000 100%); mask: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000 22%, #000 100%); }
+        #os-linhas { position: absolute; left: 0; top: 0; width: 100%; }
+        .os-ln { position: absolute; left: 0; height: 16px; border-radius: 8px; background: #636366; transform-origin: 0 50%; }
+
+        /* logos reais sob a pista azul */
+        #os-logos { position: absolute; left: 577px; top: 1260px; width: 406px; height: 104px; }
+        #os-claude { position: absolute; left: 0; top: 0; width: 104px; height: 104px; }
+        #os-deepseek { position: absolute; left: 136px; top: 23px; width: 270px; height: 57px; }
+        .os-logo { filter: drop-shadow(0 0 18px rgba(165, 197, 229, var(--rim, 0))) brightness(var(--luz, 1)) blur(var(--wb, 0px)) blur(var(--desfoque, 0px)); }
+      </style>
+
+      <div data-hf-id="hf-os01" id="root" data-composition-id="ousado" data-width="1080" data-height="1920">
+        <svg data-hf-id="hf-os02" id="os-defs" width="0" height="0" style="position: absolute" aria-hidden="true">
+          <!-- filtros de lente: um por superfície de vidro, montados no script (mapa de deslocamento da cápsula) -->
+          <!-- gota (metaball): desfoque + limiar alto de alfa; sai só um véu claro e o contorno de 2,5 px da forma unida -->
+          <filter id="os-goo-f" x="-10%" y="-30%" width="120%" height="160%" color-interpolation-filters="sRGB">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="b" />
+            <feColorMatrix in="b" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 20 -9.4" result="gota" />
+            <feMorphology in="gota" operator="erode" radius="2.5" result="dentro" />
+            <feComposite in="gota" in2="dentro" operator="out" result="anel" />
+            <feFlood flood-color="#ffffff" flood-opacity="0.62" result="cA" />
+            <feComposite in="cA" in2="anel" operator="in" result="contorno" />
+            <feFlood flood-color="#ffffff" flood-opacity="0.07" result="cV" />
+            <feComposite in="cV" in2="gota" operator="in" result="veu" />
+            <feMerge><feMergeNode in="veu" /><feMergeNode in="contorno" /></feMerge>
+          </filter>
+        </svg>
+        <div data-hf-id="hf-os03" id="os-luz"></div>
+        <div data-hf-id="hf-os04" id="os-palco">
+          <div data-hf-id="hf-os05" id="os-cam" data-layout-allow-overflow>
+
+            <!-- estudo: a maçã e o paper, no fundo (z −1400); em «teste» vêm para a frente; em «a» atravessam a câmera -->
+            <div data-hf-id="hf-os06" id="os-estudo" class="os-g" data-layout-allow-overflow>
+              <div data-hf-id="hf-os07" id="os-maca" data-layout-allow-overflow><div data-hf-id="hf-os08" id="os-maca-metal"><div data-hf-id="hf-os09" id="os-maca-brilho" data-layout-allow-overflow></div></div></div>
+              <div data-hf-id="hf-os10" id="os-paper" data-layout-allow-overlap><img data-hf-id="hf-os11" src="assets/comum/prints/arxiv-2506.06941.png" alt="Página do paper The Illusion of Thinking no arXiv" /></div>
+            </div>
+
+            <!-- a pergunta: tipografia de keynote no plano z = 0 -->
+            <div data-hf-id="hf-os12" id="os-pergunta" class="os-g" data-layout-allow-overflow>
+              <div data-hf-id="hf-os80" id="os-ecos" class="os-g" data-layout-allow-overflow>
+                <div data-hf-id="hf-os13" class="os-eco" data-layout-allow-overlap>REPETE?</div>
+                <div data-hf-id="hf-os14" class="os-eco" data-layout-allow-overlap>REPETE?</div>
+                <div data-hf-id="hf-os15" class="os-eco" data-layout-allow-overlap>REPETE?</div>
+              </div>
+              <div data-hf-id="hf-os81" id="os-linhas-t" class="os-plano" data-layout-allow-overflow>
+              <div data-hf-id="hf-os16" id="os-l-aia" class="os-linha" data-layout-allow-overflow data-layout-allow-overlap><span data-hf-id="hf-os17" id="os-w-aia">A IA</span></div>
+              <div data-hf-id="hf-os18" id="os-l-pensa" class="os-linha" data-layout-allow-overflow data-layout-allow-overlap><span data-hf-id="hf-os19" id="os-w-pensa">PENSA?</span></div>
+              <div data-hf-id="hf-os20" id="os-l-ou" class="os-linha" data-layout-allow-overflow data-layout-allow-overlap><span data-hf-id="hf-os21" id="os-w-ou">OU</span></div>
+              <div data-hf-id="hf-os22" id="os-l-repete" class="os-linha" data-layout-allow-overflow data-layout-allow-overlap><span data-hf-id="hf-os23" id="os-w-repete">REPETE?</span></div>
+              </div>
+            </div>
+
+            <!-- a pílula PERGUNTA, de vidro: nasce do bloco da pergunta -->
+            <div data-hf-id="hf-os24" id="os-perg" class="os-vidro" data-layout-allow-overlap>
+              <div data-hf-id="hf-os25" class="os-borda"></div>
+              <div data-hf-id="hf-os26" class="os-vidro-txt"><span data-hf-id="hf-os27" id="os-perg-t">PERGUNTA</span></div>
+            </div>
+
+            <!-- E3: a divisão líquida (contorno da gota) e as duas pílulas que nascem dela -->
+            <div data-hf-id="hf-os30" id="os-goo" data-layout-allow-overlap>
+              <div data-hf-id="hf-os31" id="os-gl" class="os-bola"></div>
+              <div data-hf-id="hf-os32" id="os-gr" class="os-bola"></div>
+            </div>
+
+            <!-- pista cobre: responde direto -->
+            <div data-hf-id="hf-os33" id="os-pista-v" class="os-plano os-cobre" data-layout-allow-overflow>
+              <div data-hf-id="hf-os34" id="os-g-direto" class="os-gig os-cobre" data-layout-allow-overflow><span data-hf-id="hf-os35" id="os-gt-direto">DIRETO</span></div>
+              <div data-hf-id="hf-os36" id="os-tl" class="os-trilho"></div>
+              <div data-hf-id="hf-os37" id="os-pl" class="os-vidro os-cobre" data-layout-allow-overlap>
+                <div data-hf-id="hf-os38" class="os-borda"></div><div data-hf-id="hf-os39" class="os-borda-cor"></div>
+                <div data-hf-id="hf-os40" class="os-vidro-txt"><span data-hf-id="hf-os41">PERGUNTA</span></div>
+              </div>
+              <div data-hf-id="hf-os42" id="os-rl" class="os-vidro os-resp os-cobre" data-layout-allow-overlap>
+                <div data-hf-id="hf-os43" class="os-borda"></div><div data-hf-id="hf-os44" class="os-borda-cor"></div>
+                <div data-hf-id="hf-os45" class="os-vidro-txt"><span data-hf-id="hf-os46">RESPOSTA</span></div>
+              </div>
+            </div>
+
+            <!-- pista azul: pensa antes -->
+            <div data-hf-id="hf-os47" id="os-pista-c" class="os-plano os-azul" data-layout-allow-overflow>
+              <div data-hf-id="hf-os48" id="os-g-pensam" class="os-gig os-azul" data-layout-allow-overflow><span data-hf-id="hf-os49" id="os-gt-pensam">PENSAM</span></div>
+              <div data-hf-id="hf-os50" id="os-g-antes" class="os-gig os-azul" data-layout-allow-overflow><span data-hf-id="hf-os51" id="os-gt-antes">ANTES</span></div>
+              <div data-hf-id="hf-os52" id="os-tr1" class="os-trilho"></div>
+              <div data-hf-id="hf-os53" id="os-rasc">
+                <div data-hf-id="hf-os54" id="os-rasc-tit"><span data-hf-id="hf-os55">RASCUNHO</span></div>
+                <div data-hf-id="hf-os56" id="os-janela"><div data-hf-id="hf-os57" id="os-linhas"></div></div>
+              </div>
+              <div data-hf-id="hf-os58" id="os-tr2" class="os-trilho"></div>
+              <div data-hf-id="hf-os59" id="os-pr" class="os-vidro os-azul" data-layout-allow-overlap>
+                <div data-hf-id="hf-os60" class="os-borda"></div><div data-hf-id="hf-os61" class="os-borda-cor"></div>
+                <div data-hf-id="hf-os62" class="os-vidro-txt"><span data-hf-id="hf-os63">PERGUNTA</span></div>
+              </div>
+              <div data-hf-id="hf-os64" id="os-rr" class="os-vidro os-resp os-azul" data-layout-allow-overlap>
+                <div data-hf-id="hf-os65" class="os-borda"></div><div data-hf-id="hf-os66" class="os-borda-cor"></div>
+                <div data-hf-id="hf-os67" class="os-vidro-txt"><span data-hf-id="hf-os68">RESPOSTA</span></div>
+              </div>
+              <div data-hf-id="hf-os69" id="os-logos">
+                <img data-hf-id="hf-os70" id="os-claude" class="os-logo" src="assets/comum/logos/claude.svg" alt="Logo do Claude" />
+                <img data-hf-id="hf-os71" id="os-deepseek" class="os-logo" src="assets/comum/logos/deepseek.svg" alt="Logo do DeepSeek" />
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const R = document.querySelector("#root[data-composition-id='ousado']") || document;
+          const $ = (s) => R.querySelector(s);
+          const $$ = (s) => Array.from(R.querySelectorAll(s));
+          const INICIO = 0.0;
+          const T0 = VOZ.w(INICIO);
+          const a = (t) => +(VOZ.w(t) - T0).toFixed(3);
+
+          // Molas (assets/mola.js): M(papel, {duration, v0}) → {ease, d}. Cada propriedade no seu tween.
+          const M = (papel, o) => MOLA(papel, o);
+          const to = (el, v, m, t) => tl.to(el, { ...v, duration: m.d, ease: m.ease }, t);
+          const set = (el, v, t) => tl.set(el, v, t || 0);
+          // velocidade de saída de uma mola num ponto (alvos/s) → v0 da emenda seguinte
+          const vel = (m, p) => molaVel(m, p);
+
+          // Fala (código = real): A@0.06 Apple@0.20 fez@0.46 um@0.60 teste@0.74 para@1.06 responder@1.22 uma@1.62
+          // pergunta:@1.76 a@2.64 IA@2.76 pensa@3.02 de@3.28 verdade,@3.38 ou@4.10 só@4.26 repete@4.38 o@4.74 que@4.80
+          // já@4.88 viu?@5.02 | Ela@5.72 comparou@5.88 dois@6.32 tipos@6.64 de@6.96 IA.@7.06 As@7.64 que@7.76
+          // respondem@7.84 direto,@8.26 e@8.84 as@8.90 que@9.02 pensam@9.14 antes:@9.50 escrevem@10.12 um@10.60
+          // rascunho@10.68 do@11.14 raciocínio@11.24 e@11.90 só@12.12 depois@12.26 respondem,@12.60 como@13.30 o@13.44
+          // Claude@13.56 e@13.96 o@14.02 DeepSeek.@14.10 | (teste: Um@15.10)
+          const APPLE = a(0.2), TESTE = a(0.74), A2 = a(2.64), IA = a(2.76), PENSA = a(3.02), VERDADE = a(3.38),
+            OU = a(4.1), REPETE = a(4.38), JA = a(4.88), VIU = a(5.02), ELA = a(5.72);
+          tl.addLabel("teste", TESTE).addLabel("atravessa", A2).addLabel("repete", REPETE).addLabel("pilula", a(5.16));
+
+          // ---------------------------------------------------------------- vidro: lente da cápsula
+          // Mapa de deslocamento: dentro da cápsula, numa faixa junto à borda (bisel), aponta para dentro com força
+          // crescente até a borda; no miolo é neutro. R = x, G = y (128 = parado). Gerado na montagem: determinístico.
+          const NS = "http://www.w3.org/2000/svg";
+          const defs = $("#os-defs");
+          const lentes = {};
+          function lente(id, W, H, bisel) {
+            const c = document.createElement("canvas"); c.width = W; c.height = H;
+            const g = c.getContext("2d"), img = g.createImageData(W, H), r = H / 2, B = H * bisel;
+            for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+              const px = x + 0.5, py = y + 0.5, cx = Math.min(Math.max(px, r), W - r), dx = px - cx, dy = py - r;
+              const dist = Math.hypot(dx, dy), d = r - dist; let vx = 0, vy = 0;
+              if (d > 0 && d < B && dist > 0) { const t = 1 - d / B, m = t * t * (1.6 - 0.6 * t); vx = (-dx / dist) * m; vy = (-dy / dist) * m; }
+              const k = (y * W + x) * 4; img.data[k] = 128 + 127 * vx; img.data[k + 1] = 128 + 127 * vy; img.data[k + 2] = 128; img.data[k + 3] = 255;
+            }
+            g.putImageData(img, 0, 0);
+            const f = document.createElementNS(NS, "filter");
+            f.setAttribute("id", id); f.setAttribute("x", 0); f.setAttribute("y", 0); f.setAttribute("width", W); f.setAttribute("height", H);
+            f.setAttribute("filterUnits", "userSpaceOnUse"); f.setAttribute("primitiveUnits", "userSpaceOnUse");
+            f.setAttribute("color-interpolation-filters", "sRGB");
+            const fi = document.createElementNS(NS, "feImage");
+            fi.setAttribute("href", c.toDataURL()); fi.setAttribute("x", 0); fi.setAttribute("y", 0);
+            fi.setAttribute("width", W); fi.setAttribute("height", H); fi.setAttribute("preserveAspectRatio", "none"); fi.setAttribute("result", "mapa");
+            f.appendChild(fi);
+            // dispersão: cada canal desloca um pouco mais (vermelho < verde < azul) e os três somam de volta
+            const disp = [], canais = ["1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0", "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0", "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"];
+            canais.forEach((mat, i) => {
+              const dm = document.createElementNS(NS, "feDisplacementMap");
+              dm.setAttribute("in", "SourceGraphic"); dm.setAttribute("in2", "mapa"); dm.setAttribute("scale", 0);
+              dm.setAttribute("xChannelSelector", "R"); dm.setAttribute("yChannelSelector", "G"); dm.setAttribute("result", "d" + i);
+              const cm = document.createElementNS(NS, "feColorMatrix");
+              cm.setAttribute("in", "d" + i); cm.setAttribute("type", "matrix"); cm.setAttribute("values", mat); cm.setAttribute("result", "c" + i);
+              f.appendChild(dm); f.appendChild(cm); disp.push(dm);
+            });
+            const s1 = document.createElementNS(NS, "feComposite");
+            s1.setAttribute("in", "c0"); s1.setAttribute("in2", "c1"); s1.setAttribute("operator", "arithmetic"); s1.setAttribute("k2", 1); s1.setAttribute("k3", 1); s1.setAttribute("result", "s1");
+            const s2 = document.createElementNS(NS, "feComposite");
+            s2.setAttribute("in", "s1"); s2.setAttribute("in2", "c2"); s2.setAttribute("operator", "arithmetic"); s2.setAttribute("k2", 1); s2.setAttribute("k3", 1);
+            f.appendChild(s1); f.appendChild(s2);
+            defs.appendChild(f);
+            lentes[id] = disp;
+            return disp;
+          }
+          // lensing de uma superfície: força S (px) com dispersão 1 : 1,07 : 1,14
+          const LENTE = (id, S, m, t) => tl.to(lentes[id], { attr: { scale: (i) => +(S * [1, 1.07, 1.14][i]).toFixed(2) }, duration: m.d, ease: m.ease }, t);
+          const vidro = (sel, id, W, H) => { lente(id, W, H, 0.42); $(sel).style.setProperty("--lente", `url(#${id})`); };
+          vidro("#os-perg", "os-lente-perg", 420, 124);
+
+          // ---------------------------------------------------------------- câmera
+          // #os-cam: x, y = deslocamento do mundo; z = avanço da câmera (dolly); rotationY = órbita leve (≤ 5°).
+          const CAM = "#os-cam";
+          const LUZ = "#os-luz";
+          const luz = (v, m, t) => to(LUZ, v, m, t);
+          const BRANCO = { "--cr": 214, "--cg": 226, "--cb": 255 };
+
+          // =========================================== QUADRO 0 → «teste»: a pergunta já legível, a maçã no fundo
+          // A câmera já anda no quadro 0 (dolly lento que vem de antes do vídeo: v0 > 0) e assenta perto de «teste».
+          set(CAM, { x: 0, y: 530, z: -560, rotationY: 0 });
+          to(CAM, { z: -430 }, M("camera", { duration: 1.1, v0: 1.6 }), 0);
+          set(LUZ, { ...BRANCO, "--lx": 540, "--ly": 700, "--lr": 760, "--la": 0.15 });
+          // as duas linhas sobem de dentro do recorte; no quadro 0 já estão a 90 % (legíveis) e assentam por mola
+          set(["#os-w-aia", "#os-w-pensa"], { yPercent: 12, "--wb": "2px", "--rim": 0 });
+          to("#os-w-aia", { yPercent: 0 }, M("pousar", { duration: 0.45, v0: 2.2 }), 0);
+          to("#os-w-pensa", { yPercent: 0 }, M("pousar", { duration: 0.5, v0: 2.2 }), 0.04);
+          to(["#os-w-aia", "#os-w-pensa"], { "--wb": "0px" }, M("luz", { duration: 0.4 }), 0);
+          // OU e REPETE? só existem a partir da palavra (antes, escondidos abaixo do recorte e fora da faixa da legenda)
+          set(["#os-l-ou", "#os-l-repete"], { autoAlpha: 0 });
+          set("#os-l-ou", { autoAlpha: 1 }, OU);
+          set("#os-l-repete", { autoAlpha: 1 }, REPETE);
+          // o recorte só serve à subida: depois sai, senão corta o brilho (rim light) em linha reta (o «retângulo» atrás
+          // do título que se via em 3–4,5 s no piloto)
+          set(["#os-l-aia", "#os-l-pensa"], { clipPath: "none" }, 0.9);
+          set("#os-l-ou", { clipPath: "none" }, OU + 0.7);
+          set("#os-l-repete", { clipPath: "none" }, REPETE + 0.7);
+          set(["#os-w-ou", "#os-w-repete"], { yPercent: 105, "--rim": 0 });
+          set(".os-eco", { autoAlpha: 0, y: 0, z: 0 });
+          set("#os-pergunta", { "--luz": 1, "--desfoque": "0px" });
+
+          // estudo no fundo: a maçã visível e pequena (fundo = menos luz, leve desfoque); o paper ainda não existe
+          set("#os-estudo", { y: -329, z: -1400 });
+          set("#os-maca", { "--luz": 0.82, "--desfoque": "1.2px", "--rim": 0.35 });
+          set("#os-maca-brilho", { x: -260 });
+          set("#os-paper", { autoAlpha: 0, scale: 0.94, "--luz": 0.3, "--desfoque": "14px", "--brilho": 1.8 });
+          // «Apple»: o brilho metálico varre a maçã e a borda acende
+          tl.fromTo("#os-maca-brilho", { x: -260 }, { x: 420, duration: 0.75, ease: M("luz", { duration: 0.5 }).ease, immediateRender: false }, APPLE);
+          to("#os-maca", { "--rim": 0.75, "--luz": 1, "--desfoque": "0.6px" }, M("luz", { duration: 0.4 }), APPLE);
+
+          // =========================================== «teste»: o estudo vem do fundo e passa à frente da pergunta
+          // Um gesto só (mola de câmera): z −1400 → +200 e y −329 → 0. O paper se materializa no caminho.
+          const vem = M("camera", { duration: 1.0 });
+          to("#os-estudo", { z: 200 }, vem, TESTE);
+          to("#os-estudo", { y: 0 }, M("camera", { duration: 0.95 }), TESTE);
+          to("#os-paper", { autoAlpha: 1 }, M("assentar", { duration: 0.3 }), TESTE + 0.04);
+          to("#os-paper", { scale: 1 }, M("pousar", { duration: 0.7 }), TESTE + 0.04);
+          to("#os-paper", { "--luz": 1, "--desfoque": "0px", "--brilho": 1 }, M("luz", { duration: 0.75 }), TESTE + 0.1);
+          to("#os-maca", { "--desfoque": "0px", "--rim": 0.45 }, M("luz", { duration: 0.7 }), TESTE + 0.1);
+          // a pergunta fica atrás: sai de foco e perde luz
+          to("#os-pergunta", { "--luz": 0.32, "--desfoque": "5px" }, M("luz", { duration: 0.8 }), TESTE + 0.06);
+          luz({ "--ly": 780, "--lr": 900, "--la": 0.13 }, M("luz", { duration: 0.9 }), TESTE);
+
+          // =========================================== E1 «a»: o estudo atravessa a câmera e a câmera chega à pergunta
+          // Os dois andam em z+ ao mesmo tempo: o estudo acelera e passa pela lente (some antes de encher a tela de
+          // branco), a câmera avança e a pergunta volta ao foco.
+          tl.to("#os-estudo", { z: 1450, duration: 0.62, ease: "power2.in" }, A2);
+          tl.to("#os-estudo", { y: 60, duration: 0.62, ease: "power2.in" }, A2);
+          tl.to("#os-paper", { "--luz": 0.12, "--desfoque": "18px", duration: 0.34, ease: "power1.in" }, A2 + 0.02);
+          tl.to("#os-paper", { autoAlpha: 0, duration: 0.22, ease: "power2.in" }, A2 + 0.16);
+          tl.to("#os-maca", { "--desfoque": "16px", "--luz": 0.4, duration: 0.42, ease: "power2.in" }, A2 + 0.06);
+          tl.to("#os-maca", { autoAlpha: 0, duration: 0.24, ease: "power2.in" }, A2 + 0.3);
+          // câmera: herda a direção do estudo (z+) e assenta com PENSA? ocupando a largura
+          const avanca = M("camera", { duration: 0.8, v0: 0.4 });
+          to(CAM, { z: 60 }, avanca, A2);
+          to(CAM, { y: 488 }, avanca, A2);
+          to("#os-pergunta", { "--luz": 1, "--desfoque": "0px" }, M("luz", { duration: 0.7 }), A2 + 0.08);
+          luz({ "--ly": 860, "--lr": 1000, "--la": 0.17 }, M("luz", { duration: 0.8 }), A2);
+          // «IA» e «pensa»: luz na palavra dita (rim light)
+          to("#os-w-aia", { "--rim": 0.7 }, M("luz", { duration: 0.22 }), IA);
+          to("#os-w-aia", { "--rim": 0 }, M("luz", { duration: 0.5 }), PENSA);
+          to("#os-w-pensa", { "--rim": 1 }, M("luz", { duration: 0.26 }), PENSA);
+          to("#os-w-pensa", { "--rim": 0.4 }, M("luz", { duration: 0.6 }), VERDADE);
+
+          // =========================================== «ou» · «repete»: a câmera recua um pouco e desce; REPETE ecoa em z
+          const recua = M("estado", { duration: 0.6 });
+          to(CAM, { z: 0 }, recua, OU);
+          to(CAM, { y: 364 }, recua, OU);
+          to("#os-w-ou", { yPercent: 0 }, M("pousar", { duration: 0.42 }), OU);
+          to("#os-w-repete", { yPercent: 0 }, M("pousar", { duration: 0.45 }), REPETE);
+          to(["#os-w-aia", "#os-w-pensa"], { "--luz": 0.5, "--rim": 0 }, M("luz", { duration: 0.6 }), REPETE);
+          to("#os-w-repete", { "--rim": 0.8 }, M("luz", { duration: 0.4 }), REPETE + 0.06);
+          luz({ "--ly": 1000 }, M("luz", { duration: 0.7 }), REPETE);
+          // ecos: cópias vazadas recuam em profundidade e descem (o que «já viu» ficando para trás); em «viu» voltam para
+          // dentro da palavra. A mola de entrada termina antes da volta (sem cauda brigando com a saída).
+          const ECO_OP = [0.55, 0.3, 0.14];
+          $$(".os-eco").forEach((e, i) => {
+            const t = REPETE + 0.12 + i * 0.07, sai = VIU + (2 - i) * 0.03;
+            const vai = M("pousar", { duration: Math.min(0.42, (sai - t - 0.01) / 1.5) });
+            to(e, { z: -240 * (i + 1), y: 140 * (i + 1) }, vai, t);
+            to(e, { autoAlpha: ECO_OP[i] }, M("assentar", { duration: 0.15 }), t);
+            tl.to(e, { z: 0, y: 0, autoAlpha: 0, duration: 0.18, ease: "power3.in" }, sai);
+          });
+
+          // =========================================== E2: o bloco da pergunta encolhe e VIRA a pílula PERGUNTA
+          // FASE1 (5,16): as linhas convergem para o centro da pílula (y 450) e encolhem, com desfoque (Magic Replace:
+          // o conteúdo antigo sai); a câmera entra (z+) e a pílula se materializa do lensing zero no ponto de encontro.
+          // FASE2 (5,44): «PERGUNTA» entra de baixo dentro do contêiner.
+          const FASE1 = a(5.16), FASE2 = a(5.44);
+          const junta = M("estado", { duration: 0.55 });
+          [["#os-l-aia", 256], ["#os-l-pensa", 450], ["#os-l-ou", 600], ["#os-l-repete", 752]].forEach(([sel, yc], i) => {
+            to(sel, { y: 428 - yc, scale: 0.16 }, junta, FASE1);
+            tl.to(sel + " > span", { "--wb": "10px", duration: 0.3, ease: "power2.in" }, FASE1 + 0.08);
+            tl.to(sel, { autoAlpha: 0, duration: 0.18, ease: "power2.in" }, FASE1 + 0.22);
+          });
+          // câmera entra: a pílula fica protagonista no centro da tela
+          const entra = M("camera", { duration: 0.85, v0: 0.3 });
+          to(CAM, { z: 450 }, entra, FASE1);
+          to(CAM, { y: 432 }, entra, FASE1);
+          // a pílula: nasce menor, encontra o bloco que encolhe e assenta (herda a velocidade de encolher)
+          // emenda casada: a pílula nasce com a largura aparente do bloco (REPETE? = 901 px) e continua encolhendo com a
+          // velocidade dele (v0 herdado), até a escala 1
+          const nasce = FASE1 + 0.14, pB = (nasce - FASE1) / junta.d, kB = 1 - 0.84 * junta.ease(pB);
+          const kP0 = +((901 * kB) / 420).toFixed(3), vB = 0.84 * molaVel(junta, pB) * (901 / 420);
+          set("#os-perg", { autoAlpha: 0, scale: kP0, "--spec": 0, "--vf": 0, "--sh": 0, "--ang": 200, "--vb": "0px" });
+          set("#os-perg-t", { yPercent: 70, "--wb": "8px", autoAlpha: 0 });
+          set("#os-perg", { autoAlpha: 1 }, nasce);
+          to("#os-perg", { scale: 1 }, M("assentar", { duration: 0.55, v0: (1.2 * vB) / (kP0 - 1) }), nasce);
+          to("#os-perg", { "--spec": 1, "--vf": 0.07, "--sh": 1 }, M("luz", { duration: 0.6 }), nasce + 0.04);
+          to("#os-perg", { "--ang": 20 }, M("estado", { duration: 0.8 }), nasce);
+          to("#os-perg", { "--vb": "1.5px" }, M("luz", { duration: 0.6 }), nasce);
+          LENTE("os-lente-perg", 46, M("luz", { duration: 0.7 }), nasce);
+          to("#os-perg-t", { yPercent: 0 }, M("pousar", { duration: 0.42 }), FASE2);
+          to("#os-perg-t", { autoAlpha: 1 }, M("assentar", { duration: 0.2 }), FASE2);
+          to("#os-perg-t", { "--wb": "0px" }, M("luz", { duration: 0.4 }), FASE2);
+          luz({ "--ly": 860, "--lr": 760, "--la": 0.14 }, M("luz", { duration: 0.8 }), FASE1);
+
+          // =========================================== E3 «dois»: a pílula se divide (gota) e a câmera recua com as duas
+          const DOIS = a(6.32), IA2 = a(7.06), RESPONDEM = a(7.84), DIRETO = a(8.26), PENSAM = a(9.14), ANTES = a(9.5),
+            ESCREVEM = a(10.12), RASCUNHO = a(10.68), DEPOIS = a(12.26), RESPONDEM2 = a(12.6), COMO = a(13.3),
+            CLAUDE = a(13.56), DEEPSEEK = a(14.1);
+          tl.addLabel("divide", DOIS).addLabel("direto", RESPONDEM).addLabel("pensam", PENSAM).addLabel("rascunho", ESCREVEM)
+            .addLabel("resposta", RESPONDEM2).addLabel("como", COMO).addLabel("saida", a(14.62));
+          const COBRE = { "--cr": 232, "--cg": 180, "--cb": 130 }, AZUL = { "--cr": 165, "--cg": 197, "--cb": 229 };
+          [["#os-pl", "os-lente-pl"], ["#os-pr", "os-lente-pr"], ["#os-rl", "os-lente-rl"], ["#os-rr", "os-lente-rr"]].forEach(([sel, id]) => vidro(sel, id, 420, 124));
+
+          // estados iniciais das pistas
+          set("#os-goo", { autoAlpha: 0 });
+          set("#os-gl", { x: 240 }); set("#os-gr", { x: -240 });
+          set("#os-pl", { autoAlpha: 0, x: 240, "--spec": 0, "--vf": 0, "--cor": 0, "--sh": 1, "--ang": 20 });
+          set("#os-pr", { autoAlpha: 0, x: -240, "--spec": 0, "--vf": 0, "--cor": 0, "--sh": 1, "--ang": 20 });
+          set(["#os-rl", "#os-rr"], { autoAlpha: 0, scale: 0.82, "--spec": 0, "--vf": 0, "--cor": 0, "--sh": 0, "--ang": 210, "--halo": 1 });
+          set(["#os-rl .os-vidro-txt > span", "#os-rr .os-vidro-txt > span"], { "--wb": "8px", yPercent: 40 });
+          set(["#os-pista-v", "#os-pista-c"], { "--luz": 1, "--desfoque": "0px" });
+          set(["#os-g-direto", "#os-g-pensam", "#os-g-antes"], { z: 0 });
+          // escondidas abaixo do recorte: o deslocamento passa da altura do recorte menos o topo das maiúsculas (0,136 em)
+          set("#os-gt-direto", { yPercent: 106, "--rim": 0 });
+          set("#os-gt-pensam", { yPercent: 100, "--rim": 0 });
+          set("#os-gt-antes", { yPercent: 110, "--rim": 0 });
+          set(["#os-pista-v", "#os-pista-c"], { x: 0, z: 0 });
+          set([".os-trilho"], { scaleY: 0, autoAlpha: 0 });
+          set("#os-rasc", { autoAlpha: 0, scale: 0.96, clipPath: "inset(0% 0% 100% 0% round 30px)", "--desfoque": "10px", "--halo": 1 });
+          set("#os-rasc-tit > span", { autoAlpha: 0, yPercent: 40, "--wb": "6px" });
+          set(["#os-claude", "#os-deepseek"], { autoAlpha: 0, y: 26, scale: 0.94, "--wb": "10px", "--rim": 0 });
+
+          // passagem: o contorno especular da pílula vira o contorno da gota; as duas pílulas nascem no mesmo lugar
+          tl.to("#os-perg", { "--spec": 0, "--vf": 0, duration: 0.1, ease: "none" }, DOIS - 0.08);
+          tl.to("#os-goo", { autoAlpha: 1, duration: 0.1, ease: "none" }, DOIS - 0.08);
+          tl.to("#os-perg-t", { yPercent: -40, "--wb": "8px", autoAlpha: 0, duration: 0.14, ease: "power2.in" }, DOIS - 0.06);
+          set("#os-perg", { autoAlpha: 0 }, DOIS);
+          set(["#os-pl .os-vidro-txt > span", "#os-pr .os-vidro-txt > span"], { autoAlpha: 0, yPercent: 50, "--wb": "8px" });
+          to(["#os-pl .os-vidro-txt > span", "#os-pr .os-vidro-txt > span"], { yPercent: 0 }, M("pousar", { duration: 0.4 }), DOIS + 0.3);
+          to(["#os-pl .os-vidro-txt > span", "#os-pr .os-vidro-txt > span"], { autoAlpha: 1 }, M("assentar", { duration: 0.22 }), DOIS + 0.3);
+          to(["#os-pl .os-vidro-txt > span", "#os-pr .os-vidro-txt > span"], { "--wb": "0px" }, M("luz", { duration: 0.4 }), DOIS + 0.3);
+          set(["#os-pl", "#os-pr"], { autoAlpha: 1 }, DOIS);
+          tl.set([...lentes["os-lente-pl"], ...lentes["os-lente-pr"]], { attr: { scale: (i) => +(46 * [1, 1.07, 1.14][i % 3]).toFixed(2) } }, DOIS);
+          // a divisão: as duas metades se afastam pela mesma mola (pescoço de gota até ~0,4 s); a borda especular corre
+          const divide = M("pousar", { duration: 0.75 });
+          to(["#os-pl", "#os-gl"], { x: 0 }, divide, DOIS);
+          to(["#os-pr", "#os-gr"], { x: 0 }, divide, DOIS);
+          to("#os-pl", { "--ang": -60 }, divide, DOIS);
+          to("#os-pr", { "--ang": 100 }, divide, DOIS);
+          const recuaDiv = M("camera", { duration: 0.9 });
+          to(CAM, { z: 120 }, recuaDiv, DOIS);
+          to(CAM, { y: 340 }, recuaDiv, DOIS);
+          const FIMDIV = DOIS + 0.55;
+          tl.to("#os-goo", { autoAlpha: 0, duration: 0.16, ease: "none" }, FIMDIV);
+          to(["#os-pl", "#os-pr"], { "--spec": 1, "--vf": 0.07 }, M("luz", { duration: 0.5 }), FIMDIV - 0.04);
+          luz({ "--ly": 760, "--lr": 980, "--la": 0.1 }, M("luz", { duration: 0.9 }), DOIS);
+          // «IA»: cada pergunta ganha a borda na cor do seu tipo
+          to(["#os-pl", "#os-pr"], { "--cor": 1 }, M("luz", { duration: 0.5 }), IA2);
+
+          // vidro que materializa: lensing do zero, escala por mola, borda que acende (1 → assenta), texto que entra de baixo
+          const materializa = (sel, id, t) => {
+            set(sel, { autoAlpha: 1 }, t);
+            to(sel, { scale: 1 }, M("pousar", { duration: 0.5 }), t);
+            to(sel, { "--spec": 1, "--vf": 0.07, "--cor": 1, "--sh": 1 }, M("luz", { duration: 0.6 }), t + 0.04);
+            to(sel, { "--ang": 30 }, M("estado", { duration: 0.8 }), t);
+            LENTE(id, 46, M("luz", { duration: 0.7 }), t);
+            to(sel + " .os-vidro-txt > span", { yPercent: 0 }, M("pousar", { duration: 0.4 }), t + 0.06);
+            to(sel + " .os-vidro-txt > span", { "--wb": "0px" }, M("luz", { duration: 0.4 }), t + 0.06);
+          };
+          // trilho que se desenha de cima para baixo
+          const trilho = (sel, t, dur) => {
+            set(sel, { autoAlpha: 1 }, t);
+            to(sel, { scaleY: 1 }, M("assentar", { duration: dur || 0.3 }), t);
+          };
+          // palavra gigante que sobe da máscara e depois vira rótulo (geometria casada: escala, posição, tracking)
+          const gigante = (sel, t) => {
+            to(sel + " > span", { yPercent: 0 }, M("pousar", { duration: 0.5 }), t);
+            to(sel + " > span", { "--rim": 0.8 }, M("luz", { duration: 0.4 }), t + 0.05);
+          };
+          const rotulo = (sel, dx, dy, k, t) => {
+            const m = M("estado", { duration: 0.42 }), my = M("estado", { duration: 0.62 });
+            set(sel, { clipPath: "none" }, t); // o recorte só serve à subida; depois cortaria o brilho em linha reta
+            to(sel, { x: dx, z: 0, scale: k }, m, t);
+            to(sel, { y: dy }, my, t);
+            to(sel + " > span", { letterSpacing: "0.05em" }, m, t);
+            to(sel + " > span", { "--rim": 0 }, M("luz", { duration: 0.6 }), t);
+          };
+
+          // =========================================== E4 «respondem»: a câmera vai à pista cobre (órbita leve)
+          const vaiV = M("camera", { duration: 0.9 });
+          to(CAM, { x: 240, y: 395, z: 350, rotationY: 4 }, vaiV, RESPONDEM);
+          // a pista de fora sai INTEIRA do quadro (de lado e para o fundo, desfocada): nunca fica cortada na borda
+          to("#os-pista-c", { x: 300, z: -200 }, vaiV, RESPONDEM);
+          to("#os-pista-c", { "--luz": 0.2, "--desfoque": "8px" }, M("luz"), RESPONDEM);
+          luz({ ...COBRE, "--lx": 540, "--ly": 820, "--lr": 860, "--la": 0.16 }, M("luz", { duration: 0.9 }), RESPONDEM);
+          trilho("#os-tl", RESPONDEM + 0.14, 0.28);
+          materializa("#os-rl", "os-lente-rl", RESPONDEM + 0.3);
+          // «direto»: DIRETO gigante sobe atrás do vidro (a refração dobra a palavra nas bordas das pílulas)
+          gigante("#os-g-direto", DIRETO);
+          // E5: encolhe e sobe até virar o rótulo da pista (44 px, centro em x 300, y 330)
+          rotulo("#os-g-direto", 0, 318 - 278, 46 / 200, a(8.84));
+
+          // =========================================== E6 «pensam»: a câmera vai à pista azul; a cobre recua
+          const vaiC = M("camera", { duration: 0.6 });
+          to(CAM, { x: -240, y: 574, rotationY: -4 }, vaiC, PENSAM);
+          to("#os-pista-c", { x: 0, z: 0 }, vaiC, PENSAM);
+          to("#os-pista-v", { x: -300, z: -200 }, vaiC, PENSAM);
+          to("#os-pista-v", { "--luz": 0.2, "--desfoque": "8px" }, M("luz"), PENSAM);
+          to("#os-pista-c", { "--luz": 1, "--desfoque": "0px" }, M("luz"), PENSAM + 0.05);
+          luz({ ...AZUL }, M("luz", { duration: 0.9 }), PENSAM);
+          gigante("#os-g-pensam", PENSAM + 0.2);
+          gigante("#os-g-antes", ANTES);
+          // E7: as duas linhas viram UMA linha de rótulo: PENSAM vai para a esquerda, ANTES para a direita
+          // rótulo «PENSAM ANTES» 46 px, tracking 0,05 em, centrado em x 780 (larguras do Inter 900 medidas com fontTools):
+          // PENSAM no centro 687, ANTES no 895; linha do rótulo em y 318
+          const KP = 46 / 166, VIRA_C = a(9.86);
+          rotulo("#os-g-pensam", 687 - 780, 318 - 142, KP, VIRA_C);
+          rotulo("#os-g-antes", 895 - 780, 318 - 291, KP, VIRA_C);
+
+          // =========================================== E8 «escrevem»: o trilho desce, o rascunho abre para baixo, a câmera segue
+          // enquadramento que guarda o rótulo (y ≥ 300) e, depois, a RESPOSTA (base ≤ 1350) dentro da zona segura
+          to(CAM, { y: 95, z: 270 }, M("camera", { duration: 1.0 }), ESCREVEM);
+          luz({ "--ly": 880 }, M("luz", { duration: 1.0 }), ESCREVEM);
+          trilho("#os-tr1", ESCREVEM, 0.3);
+          const ABRE = ESCREVEM + 0.16;
+          set("#os-rasc", { autoAlpha: 1 }, ABRE);
+          to("#os-rasc", { clipPath: "inset(0% 0% 0% 0% round 30px)" }, M("assentar", { duration: 0.55, v0: 1.2 }), ABRE);
+          to("#os-rasc", { scale: 1 }, M("pousar", { duration: 0.55 }), ABRE);
+          to("#os-rasc", { "--desfoque": "0px" }, M("luz", { duration: 0.6 }), ABRE + 0.05);
+          to("#os-rasc-tit > span", { yPercent: 0 }, M("pousar", { duration: 0.4 }), RASCUNHO);
+          to("#os-rasc-tit > span", { autoAlpha: 1 }, M("assentar", { duration: 0.25 }), RASCUNHO);
+          to("#os-rasc-tit > span", { "--wb": "0px" }, M("luz", { duration: 0.4 }), RASCUNHO);
+          // as linhas se escrevem (esquerda → direita, azul enquanto é a mais nova) e rolam numa mola que troca de alvo
+          const LARG = [0.92, 0.74, 0.98, 0.58, 0.86, 0.7, 0.95, 0.5, 0.82, 0.9, 0.64, 0.78, 0.44];
+          const PASSO_L = 44, VISIVEIS = 6, INNER = 352, caixa = $("#os-linhas"), N = LARG.length;
+          const T_L0 = RASCUNHO + 0.22, T_L1 = DEPOIS - 0.14, dt = (T_L1 - T_L0) / N;
+          LARG.forEach((w, k) => {
+            const ln = document.createElement("div");
+            ln.className = "os-ln"; ln.id = "os-ln-" + k;
+            ln.style.top = k * PASSO_L + "px"; ln.style.width = Math.round(w * INNER) + "px";
+            caixa.appendChild(ln);
+            const t = +(T_L0 + k * dt).toFixed(3);
+            set(ln, { scaleX: 0, backgroundColor: "#A5C5E5" });
+            to(ln, { scaleX: 1 }, M("assentar", { duration: (dt * 0.85) / 1.5 }), t);
+            to(ln, { backgroundColor: "#636366" }, M("luz", { duration: 0.2 }), +(t + dt).toFixed(3));
+          });
+          const rolagem = (() => {
+            const DUR = 0.3, LEAD = 0.07, w = (2 * Math.PI) / DUR, trechos = [];
+            let x = 0, v = 0;
+            for (let k = VISIVEIS; k < N; k++) {
+              const s0 = T_L0 + k * dt - LEAD, G = -(k - VISIVEIS + 1) * PASSO_L, A = x - G, B = v + w * A;
+              trechos.push({ s: s0, G, A, B });
+              if (k + 1 < N) { const tau = dt, ex = Math.exp(-w * tau); x = G + (A + B * tau) * ex; v = (B - w * (A + B * tau)) * ex; }
+            }
+            const s0 = trechos[0].s, T = trechos[trechos.length - 1].s + 1.5 * DUR - s0, Y = trechos[trechos.length - 1].G;
+            const pos = (t) => { let j = trechos.length - 1; while (j > 0 && t < trechos[j].s) j--; const g = trechos[j], tau = t - g.s; return g.G + (g.A + g.B * tau) * Math.exp(-w * tau); };
+            const resto = Y - pos(s0 + T);
+            return { s0, d: +T.toFixed(3), Y, ease: (p) => (p <= 0 ? 0 : p >= 1 ? 1 : (pos(s0 + p * T) + resto * p) / Y) };
+          })();
+          set(caixa, { y: 0 });
+          tl.to(caixa, { y: rolagem.Y, duration: rolagem.d, ease: rolagem.ease }, +rolagem.s0.toFixed(3));
+
+          // =========================================== «depois» · «respondem»: o trilho sai do rascunho e a RESPOSTA chega
+          to(CAM, { y: 92, z: 250 }, M("camera", { duration: 0.9 }), DEPOIS);
+          luz({ "--ly": 940 }, M("luz", { duration: 0.9 }), DEPOIS);
+          trilho("#os-tr2", DEPOIS, 0.28);
+          materializa("#os-rr", "os-lente-rr", RESPONDEM2);
+          // o rascunho volta a ser superfície de trás (mais escura) e perde o halo: a frente é a resposta
+          to("#os-rasc", { backgroundColor: "#1c1c1e", "--halo": 0 }, M("luz"), RESPONDEM2);
+
+          // =========================================== E9 «como»: a câmera recua para casa e compara as duas pistas
+          // começa logo depois da RESPOSTA assentar (12,98, antes de «como») para o quadro que compara as duas pistas
+          // ficar parado e legível ~0,8 s antes da saída
+          const CASA = a(12.98), casa = M("camera", { duration: 1.0 });
+          to(CAM, { x: 0, y: 0, z: 0, rotationY: 0 }, casa, CASA);
+          to("#os-pista-v", { x: 0, z: 0 }, M("camera", { duration: 0.85 }), CASA);
+          to("#os-pista-v", { "--luz": 0.62, "--desfoque": "0px" }, M("luz", { duration: 0.8 }), CASA + 0.1);
+          luz({ "--lx": 780, "--ly": 900, "--lr": 1000, "--la": 0.12 }, M("luz", { duration: 1.0 }), CASA);
+          // «Claude» e «DeepSeek»: os logos reais se materializam sob a pista azul
+          const logo = (sel, t) => {
+            to(sel, { y: 0, scale: 1 }, M("pousar", { duration: 0.5 }), t);
+            to(sel, { autoAlpha: 1 }, M("assentar", { duration: 0.3 }), t);
+            to(sel, { "--wb": "0px" }, M("luz", { duration: 0.5 }), t + 0.05);
+            to(sel, { "--rim": 0.5 }, M("luz", { duration: 0.2 }), t + 0.1);
+            to(sel, { "--rim": 0 }, M("luz", { duration: 0.4 }), t + 0.42);
+          };
+          logo("#os-claude", CLAUDE);
+          logo("#os-deepseek", DEEPSEEK);
+
+          // =========================================== S1 (15,02): emenda de saída para o ato 2 (contrato _ousado-inteiro.md)
+          // T − 0,66: o resto sai antes (pista cobre recua para o fundo e some). T − 0,40 → T: a câmera avança (z+) e o
+          // último protagonista, a pista azul, ATRAVESSA a câmera (cresce além da tela, desfoca, some exatamente em T),
+          // em power3.in. Quadro de T: só a luz branco frio em (540, 860), --lr 700, --la 0,12.
+          const T1 = a(15.02), SAI_RESTO = +(T1 - 0.66).toFixed(3), SAI = +(T1 - 0.4).toFixed(3);
+          tl.to("#os-pista-v", { z: -500, "--desfoque": "12px", duration: 0.26, ease: "power3.in" }, SAI_RESTO);
+          tl.to("#os-pista-v > *", { autoAlpha: 0, duration: 0.26, ease: "power3.in" }, SAI_RESTO);
+          tl.to(CAM, { z: 1450, x: -240, duration: 0.4, ease: "power3.in" }, SAI);
+          tl.to("#os-pista-c", { "--desfoque": "24px", "--luz": 0.55, duration: 0.4, ease: "power3.in" }, SAI);
+          tl.to("#os-pista-c > *", { autoAlpha: 0, duration: 0.4, ease: "power3.in" }, SAI);
+          tl.to(LUZ, { ...BRANCO, "--lx": 540, "--ly": 860, "--lr": 700, "--la": 0.12, duration: 0.4, ease: "power2.inOut" }, SAI);
+
+          window.__timelines["ousado"] = tl;
+        })();
+      </script>
+    </template>
+  </body>
+</html>

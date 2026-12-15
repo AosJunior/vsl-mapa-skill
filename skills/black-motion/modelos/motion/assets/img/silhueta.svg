@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 640" width="560" height="640">
+  <!-- Marcador de retrato: troque pelo recorte (PNG com alfa) de quem a fala cita, ou por um objeto do assunto. -->
+  <defs>
+    <linearGradient id="pele" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d1d1d6" />
+      <stop offset="1" stop-color="#5a5a5f" />
+    </linearGradient>
+  </defs>
+  <ellipse cx="280" cy="214" rx="112" ry="134" fill="url(#pele)" />
+  <path d="M222 322 C228 356 228 376 214 396 C150 414 92 434 62 480 C40 516 34 580 34 640 L526 640 C526 580 520 516 498 480 C468 434 410 414 346 396 C332 376 332 356 338 322 Z" fill="url(#pele)" />
+</svg>

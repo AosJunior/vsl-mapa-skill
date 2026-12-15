@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+  </head>
+  <body>
+    <template>
+      <style>
+        /* Legenda por palavra, por cima de todas as cenas. Uma linha por grupo, linha de base em y 1515, dentro de
+           x 110–950. A palavra ainda não falada fica apagada e acende no instante dela. Sem escala. */
+        #root { position: absolute; inset: 0; overflow: hidden; pointer-events: none; font-family: "Inter", sans-serif; font-variant-numeric: tabular-nums; }
+        #lg-palco { position: absolute; inset: 0; }
+        .lg-linha { position: absolute; left: 110px; width: 840px; height: 80px; text-align: center; white-space: nowrap;
+          font-weight: 700; line-height: 80px; letter-spacing: -0.012em; color: #f5f5f7; opacity: 0; visibility: hidden;
+          text-shadow: 0 2px 3px rgba(0,0,0,0.22), 0 5px 22px rgba(0,0,0,0.4); }
+        .lg-p { display: inline-block; opacity: 0.32; }
+        .lg-p.a { color: #E8B482; font-weight: 800; } /* {{cor do lado A}} */
+        .lg-p.b { color: #A5C5E5; font-weight: 800; } /* {{cor do lado B}} */
+        .lg-p.n { font-weight: 800; }                 /* número, sigla, fonte do dado: branco 800 */
+        .lg-p.e { font-weight: 900; font-size: 1.2em; line-height: 0; } /* a palavra do CTA (o que comentar) */
+      </style>
+
+      <div id="root" data-composition-id="legenda" data-width="1080" data-height="1920"><div id="lg-palco" data-layout-allow-caption-zone></div></div>
+
+      <!-- os grupos: gerados pelo briefings/legenda-grupos.cjs a partir do briefings/palavras-voz.json -->
+      <script src="assets/legenda-grupos.js"></script>
+      <script>
+        (function () {
+          const tl = gsap.timeline({ paused: true });
+          const R = document.querySelector("#root[data-composition-id='legenda']") || document;
+          const palco = R.querySelector("#lg-palco");
+          // A janela da legenda é o vídeo inteiro (data-start 0 no index.html): o trecho sem legenda, como o gancho com a
+          // frase escrita na tela, fica de fora já na geração dos grupos (--de, --sem).
+          const T0 = 0;
+          // A legenda vive no tempo real: os tempos do assets/legenda-grupos.js são os do palavras-voz.json da narração
+          // que está no vídeo e entram direto, sem VOZ.w. Narração nova, no texto ou no tempo: rode o
+          // briefings/legenda-grupos.cjs de novo.
+          const a = (t) => +(t - T0).toFixed(3); // tempo real da voz → tempo local
+
+          // Grupos do assets/legenda-grupos.js (formato no topo dele), copiados para não mexer no original.
+          // p = [palavra, ini, fim, cor]; nx = início da fala seguinte, quando ela ficou sem legenda.
+          const GRUPOS = (window.LEGENDA_GRUPOS || []).map((g) => Object.assign({}, g, { p: g.p.map((w) => w.slice()) }));
+
+          const BASE = 1515;   // linha de base
+          const ACENDE = 0.03; // a palavra acende 0,03 s antes do «ini»
+          const PAUSA = 0.6;   // pausa maior que isso: a linha sai 0,35 s depois do «fim» e a tela fica limpa
+
+          // monta as linhas
+          const linhas = GRUPOS.map((g) => {
+            const d = document.createElement("div");
+            d.className = "lg-linha";
+            d.style.fontSize = g.fs + "px";
+            // linha de 80 px: base = topo + 40 + (0,96875 − 0,2412) / 2 × corpo (métricas do Inter)
+            d.style.top = (BASE - 40 - 0.36377 * g.fs).toFixed(1) + "px";
+            const spans = g.p.map(([w, , , c], k) => {
+              const s = document.createElement("span");
+              s.className = "lg-p" + (c ? " " + c : "");
+              s.textContent = w;
+              d.appendChild(s);
+              if (k < g.p.length - 1) d.appendChild(document.createTextNode(" "));
+              return s;
+            });
+            palco.appendChild(d);
+            return { d, spans };
+          });
+
+          // 1ª passada: a saída de cada linha. Sobe 10 px e apaga em 0,12 s e termina antes de a próxima entrar (nunca
+          // duas linhas juntas); numa pausa maior que 0,6 s, sai 0,35 s depois do fim da última palavra.
+          const SAI = GRUPOS.map((g, k) => {
+            const prox = GRUPOS[k + 1];
+            if (!prox) return null; // a última linha fica até o fim
+            const ult = g.p[g.p.length - 1];
+            const sai = prox.p[0][1] - ult[2] > PAUSA ? ult[2] + 0.35 : Math.max(prox.p[0][1] - ACENDE - 0.2, ult[1] - ACENDE + 0.06);
+            // termina de sair até o começo da fala seguinte, mas nunca antes de a última palavra acender
+            const fala = g.nx !== undefined ? g.nx : prox.p[0][1];
+            return Math.max(Math.min(sai, fala - ACENDE - 0.12), ult[1] - ACENDE + 0.06);
+          });
+
+          GRUPOS.forEach((g, k) => {
+            const { d, spans } = linhas[k];
+            const s = g.p[0][1] - ACENDE; // a primeira palavra acende
+            // entra de 10 px abaixo, já apagada, logo depois que a anterior sumiu (ou 0,22 s antes, depois de pausa)
+            const entra = k === 0 ? Math.max(T0, s - 0.22) : Math.max(SAI[k - 1] + 0.12, s - 0.22);
+            tl.fromTo(d, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.2, ease: "power3.out" }, a(entra));
+
+            // cada palavra acende no instante dela; sobe 3 px e volta, sem escala
+            g.p.forEach(([, ini], j) => {
+              const t = a(Math.max(ini - ACENDE, entra + 0.02));
+              tl.fromTo(spans[j], { opacity: 0.32 }, { opacity: 1, duration: 0.1, ease: "power2.out" }, t);
+              tl.fromTo(spans[j], { y: 0 }, { y: -3, duration: 0.1, ease: "power2.out" }, t);
+              tl.to(spans[j], { y: 0, duration: 0.22, ease: "power2.inOut" }, t + 0.1);
+            });
+
+            if (SAI[k] !== null) tl.to(d, { autoAlpha: 0, y: -10, duration: 0.12, ease: "power3.in" }, a(SAI[k]));
+          });
+
+          window.__timelines["legenda"] = tl; // a última linha fica até o fim da janela: a timeline acaba nela
+        })();
+      </script>
+    </template>
+  </body>
+</html>
